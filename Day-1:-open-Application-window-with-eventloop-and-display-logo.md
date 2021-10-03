@@ -114,7 +114,7 @@ def get_real_time():
 </pre>
 Then we modify the gameloop that it is called 60 times per second and the paint runs asynchronous:
 <pre>
-def gameloop():
+def gameloop():  # https://dewitters.com/dewitters-gameloop/
     global frame_counter
     next_game_tick = get_real_time() - 1
     while 1:
@@ -192,7 +192,7 @@ def init():
     logo = pygame.transform.scale(logo, (int(56.0 * X_SCALE), int(20 * Y_SCALE)))
 
 
-def gameloop():		# http://www.koonsolo.com/news/dewitters-gameloop/
+def gameloop():		# https://dewitters.com/dewitters-gameloop/
     global frame_counter
     next_game_tick = get_real_time() - 1
     while 1:
