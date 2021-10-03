@@ -1,5 +1,3 @@
-# Day 1:
-
 ##  open Application window with eventloop
 <pre>
 import pygame
