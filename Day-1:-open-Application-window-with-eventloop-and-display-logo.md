@@ -1,4 +1,5 @@
 ##  open Application window with eventloop
+We start with a small script consisting of two methods `init()` and `gameloop()`, pygame imports, 2 constants and one global variable. Important here is that we initially once the pygame system (and pygame.mixer for sound) and create a "surface" in our specified dimenstions. A surface is needed to later draw something into our window, Also we need to have a gameloop which is basically running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user, at the moment we are reacting only on QUIT signal to end the application:
 <pre>
 import pygame
 from pygame.locals import *
@@ -34,6 +35,7 @@ if __name__ == '__main__':
 </pre>
 
 ## display logo
+We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application Window
 We add the game resolution as constants and calculate the global scaling factor:
 <pre>
 WIDTH = 1024
@@ -50,12 +52,13 @@ logo = None
 </pre>
 
 Now we create three different functions:
-hal_blt
+`hal_blt`: This method is just a suuperthin wrapper around the pygame blit method, for displaying an image onto a surface.
 <pre>
 def hal_blt(img, coords):
     screen.blit(img, (coords[0], coords[1]))
 </pre>
-hal_load_image
+`hal_load_image`:
+This method is able to load an image from disk and (optionally) define a transparent color
 <pre>
 def hal_load_image(fullname, color_key=None):
     try:
@@ -70,7 +73,8 @@ def hal_load_image(fullname, color_key=None):
         image.set_colorkey(color_key, RLEACCEL)
     return image, image.get_rect()
 </pre>
-paint_game
+`paint_game`:
+This method will later paint all of our game content. Now it is just painting our logo:
 <pre>
 def paint_game():
     hal_blt(logo, (24 * X_SCALE, 16 * Y_SCALE))
@@ -86,6 +90,8 @@ Then we modify the `init()`-method to initialize the surface and load the logo:
 
 Last step is the modification of the gameloop to call `paint_game()` and display our `screen` surface scaled in our window
 <pre>
+    def gameloop():
+        [...]
         screen.fill(0)
         paint_game()
         window_tmp = pygame.transform.scale(screen, (WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -93,7 +99,8 @@ Last step is the modification of the gameloop to call `paint_game()` and display
         pygame.display.flip()
 </pre>
 ## fixed timeloop
-We want to make sure our game runs with 60 FPS and the gameloop (tomorrow) will be called 60 times per second while we paint as much frames as we can
+The gameloop is the heart of our game and it is important to get it right. Otherwise your game may run too slow or too fast on different HW. The best and most comprehensive explanation is found here: https://dewitters.com/dewitters-gameloop/ .
+We want to make sure our game runs with 60 FPS and the gameloop (tomorrow) will be called 60 times per second while we paint as much frames as we can.
 So we add a bunch of constants and a `frame_counter` variable
 <pre>
 TPS = 60  # number of game updates per second
@@ -101,7 +108,7 @@ SKIP_TICKS = 1000 / TPS  # ms to start skipping frames
 MAX_FRAMESKIP = 5  # no we calc max updates (if we are behind) before displaying
 MAX_TIMESKIP = 2000  # max Time we try to catch up until we just reset counter
 
-frame_counter = 0  # counts the frames (updating qix not every frame)
+frame_counter = 0  # counts the frames 
 </pre>
 
 Then we create a function which returns the real time:
