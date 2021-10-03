@@ -1,9 +1,17 @@
 ##  open Application window with eventloop
 Every game has two most important functions: initialize the system and running the gameloop. Initializing usually means setting up graphic and sound system, loading resources and initialize the rest of your program. The gameloop is an endless loop which usually registers userinput, calculate the current state of the game and then displays it on screen.
 
-We start with a small script consisting of pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. Important here is that we initiate _once _the pygame system (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT signal to end the application.
+We start with an empty file and just output our title message, so people can read on commandline what we are up to. For the meaning of the strange ` __name__ == '__main__'` condition, see [Excerpt 1](/YogaSurfTech/pyqix/wiki/Excerpt-1:-what-is-the-meaning-of-"if-__name__-==-'__main__':"-%3F):
+<pre>
+if __name__ == '__main__':
+    print("pyQix")
+    print("-----")
+    print("(c) 2021 YogaSurfTech) https://github.com/YogaSurfTech/pyqix")
+    print("A faithful remake of the Taito classic arcade game QIX in Python. ")
+    print("On the occasion of the 40th anniversary of the release at 18th. October 2021")
+</pre>
 
-For the meaning of the strange ` __name__ == '__main__'` condition, see [Excerpt 1](/YogaSurfTech/pyqix/wiki/Excerpt-1:-what-is-the-meaning-of-"if-__name__-==-'__main__':"-%3F)
+We continue then with adding to our small script the pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. Important here is that we initiate _once _the pygame system (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT event to end the application [(Diff view)](/YogaSurfTech/pyqix/commit/1b2c03ffd4624a0c017cb2ed5fa0998787bffe8a).
 <pre>
 import pygame
 from pygame.locals import *
@@ -29,19 +37,15 @@ def gameloop():		# http://www.koonsolo.com/news/dewitters-gameloop/
 
 
 if __name__ == '__main__':
-    print("pyQix")
-    print("-----")
-    print("(c) 2021 YogaSurfTech) https://github.com/YogaSurfTech/pyqix")
-    print("A faithful remake of the Taito classic arcade game QIX in Python. ")
-    print("On the occasion of the 40th anniversary of the release at 18th. October 2021")
+    [...]
     init()
     gameloop()
 </pre>
 
 ## display logo
-We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window.
+We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window [(Diff view)](/YogaSurfTech/pyqix/commit/071cca1729a05fd6e6d209daeb734771ea9bbb39).
 
-We add the game resolution as constants and calculate the global scaling factor:
+We add the game resolution as constants and calculate the global scaling factor in regards to Qix´s original resolution of 256x256:
 <pre>
 WIDTH = 1024
 HEIGHT = 1024
@@ -63,7 +67,7 @@ def hal_blt(img, coords):
     screen.blit(img, (coords[0] * X_SCALE, coords[1] * Y_SCALE))
 </pre>
 `hal_load_image`:
-This method is able to load an image from disk and (optionally) define a transparent color. If the file is not found it directly exiting with a complain,, which file was not found.
+This method is able to load an image from disk and (optionally) define a transparent color. If the file is not found it directly exiting with a complain, which file was not found.
 <pre>
 def hal_load_image(fullname, color_key=None):
     try:
@@ -106,7 +110,7 @@ Last step is the modification of the gameloop to call `paint_game()` and display
 ## fixed timeloop
 The gameloop is the heart of our game and it is important to get it right. Otherwise your game may run too slow or too fast on different HW. The best and most comprehensive explanation is found here: https://dewitters.com/dewitters-gameloop/ .
 We want to make sure our game runs with 60 FPS and the gameloop (tomorrow) will be called 60 times per second while we paint as much frames as we can.
-So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time.
+So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time [(Diff view)](/YogaSurfTech/pyqix/commit/43dade6c67508fd8c0aa440fda580e9b653cf4bc).
 <pre>
 TPS = 60  # number of game updates per second
 SKIP_TICKS = 1000 / TPS  # ms to start skipping frames
