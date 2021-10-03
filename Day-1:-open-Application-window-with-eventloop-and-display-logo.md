@@ -1,5 +1,9 @@
 ##  open Application window with eventloop
-We start with a small script consisting of two methods `init()` and `gameloop()`, pygame imports, 2 constants and one global variable. Important here is that we initially once the pygame system (and pygame.mixer for sound) and create a "surface" in our specified dimenstions. A surface is needed to later draw something into our window, Also we need to have a gameloop which is basically running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user, at the moment we are reacting only on QUIT signal to end the application:
+Every game has two most important functions: initialize the system and running the gameloop. Initializing usually means setting up graphic and sound system, loading resources and initialize the rest of your program. The gameloop is an endless loop which usually registers userinput, calculate the current state of the game and then displays it on screen.
+
+We start with a small script consisting of pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. Important here is that we initiate _once _the pygame system (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT signal to end the application.
+
+For the meaning of the strange ` __name__ == '__main__'` condition, see [Excerpt 1](/YogaSurfTech/pyqix/wiki/Excerpt-1:-what-is-the-meaning-of-"if-__name__-==-'__main__':"-%3F)
 <pre>
 import pygame
 from pygame.locals import *
@@ -35,7 +39,8 @@ if __name__ == '__main__':
 </pre>
 
 ## display logo
-We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application Window
+We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window.
+
 We add the game resolution as constants and calculate the global scaling factor:
 <pre>
 WIDTH = 1024
@@ -52,13 +57,13 @@ logo = None
 </pre>
 
 Now we create three different functions:
-`hal_blt`: This method is just a suuperthin wrapper around the pygame blit method, for displaying an image onto a surface.
+`hal_blt`: This method is just a super thin wrapper around the pygame blit method, for displaying an image onto a surface.
 <pre>
 def hal_blt(img, coords):
     screen.blit(img, (coords[0], coords[1]))
 </pre>
 `hal_load_image`:
-This method is able to load an image from disk and (optionally) define a transparent color
+This method is able to load an image from disk and (optionally) define a transparent color. If the file is not found it directly exiting with a complain,, which file was not found.
 <pre>
 def hal_load_image(fullname, color_key=None):
     try:
@@ -101,7 +106,7 @@ Last step is the modification of the gameloop to call `paint_game()` and display
 ## fixed timeloop
 The gameloop is the heart of our game and it is important to get it right. Otherwise your game may run too slow or too fast on different HW. The best and most comprehensive explanation is found here: https://dewitters.com/dewitters-gameloop/ .
 We want to make sure our game runs with 60 FPS and the gameloop (tomorrow) will be called 60 times per second while we paint as much frames as we can.
-So we add a bunch of constants and a `frame_counter` variable
+So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time.
 <pre>
 TPS = 60  # number of game updates per second
 SKIP_TICKS = 1000 / TPS  # ms to start skipping frames
@@ -117,7 +122,7 @@ def get_real_time():
     """ Real time of the system in ms after pygame.init"""
     return pygame.time.get_ticks()
 </pre>
-Then we modify the gameloop that it is called 60 times per second and the paint runs asynchronous:
+After this, we modify the gameloop, so it is called 60 times per second and the `paint_game`-call runs asynchronous:
 <pre>
 def gameloop():  # https://dewitters.com/dewitters-gameloop/
     global frame_counter
