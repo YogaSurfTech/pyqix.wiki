@@ -57,10 +57,10 @@ logo = None
 </pre>
 
 Now we create three different functions:
-`hal_blt`: This method is just a super thin wrapper around the pygame blit method, for displaying an image onto a surface.
+`hal_blt`: This method is just a super thin wrapper around the pygame blit method, for displaying an image onto a surface. It uses Qix´s original coordinate system in 256x256 pixels, so we scale the images by our previous calculated scaling factors:
 <pre>
 def hal_blt(img, coords):
-    screen.blit(img, (coords[0], coords[1]))
+    screen.blit(img, (coords[0] * X_SCALE, coords[1] * Y_SCALE))
 </pre>
 `hal_load_image`:
 This method is able to load an image from disk and (optionally) define a transparent color. If the file is not found it directly exiting with a complain,, which file was not found.
@@ -82,7 +82,7 @@ def hal_load_image(fullname, color_key=None):
 This method will later paint all of our game content. Now it is just painting our logo:
 <pre>
 def paint_game():
-    hal_blt(logo, (24 * X_SCALE, 16 * Y_SCALE))
+    hal_blt(logo, (24, 16))
 </pre>
 Then we modify the `init()`-method to initialize the surface and load the logo:
 <pre>
@@ -166,7 +166,7 @@ logo = None
 
 
 def hal_blt(img, coords):
-    screen.blit(img, (coords[0], coords[1]))
+    screen.blit(img, (coords[0] * X_SCALE, coords[1] * Y_SCALE))
 
 
 def hal_load_image(fullname, color_key=None):
@@ -189,7 +189,7 @@ def get_real_time():
 
 
 def paint_game():
-    hal_blt(logo, (24 * X_SCALE, 16 * Y_SCALE))
+    hal_blt(logo, (24, 16))
 
 
 def init():
@@ -202,7 +202,7 @@ def init():
     logo = pygame.transform.scale(logo, (int(56.0 * X_SCALE), int(20 * Y_SCALE)))
 
 
-def gameloop():		# https://dewitters.com/dewitters-gameloop/
+def gameloop():  # https://dewitters.com/dewitters-gameloop/
     global frame_counter
     next_game_tick = get_real_time() - 1
     while 1:
