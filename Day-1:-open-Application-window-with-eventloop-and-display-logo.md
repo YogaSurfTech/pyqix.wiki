@@ -34,8 +34,9 @@ def gameloop():		# http://www.koonsolo.com/news/dewitters-gameloop/
         for event in pygame.event.get():
             if event.type == QUIT:
                 return
-
-
+</pre>
+At last we add our calls to `init()` and `gameloop()` after our printed message:
+<pre>
 if __name__ == '__main__':
     [...]
     init()
@@ -44,7 +45,10 @@ if __name__ == '__main__':
 
 ## display logo
 We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window [(Diff view)](/YogaSurfTech/pyqix/commit/071cca1729a05fd6e6d209daeb734771ea9bbb39).
-
+We need another build-in python module for creating file paths and do not have to struggle with "/" or "\\". This very common module is called `os`
+<pre>
+import os
+</pre>
 We add the game resolution as constants and calculate the global scaling factor in regards to Qix´s original resolution of 256x256:
 <pre>
 WIDTH = 1024
@@ -88,7 +92,7 @@ This method will later paint all of our game content. Now it is just painting ou
 def paint_game():
     hal_blt(logo, (24, 16))
 </pre>
-Then we modify the `init()`-method to initialize the surface and load the logo:
+Then we modify the `init()`-method to initialize the surface and load the logo(here you can spot the `os` module in action):
 <pre>
     global window_surface, screen, logo
     [..]
