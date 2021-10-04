@@ -58,9 +58,10 @@ def init():
 </pre>
 
 ## load fonts and live icons and print score, lives and claim
-We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame.
-[(Diff view)](/YogaSurfTech/pyqix/commit/6c9174cc4c5d3e0546e6384e8c4875256788921c#diff-da4374961cdb33cdebbae966591e8484c04dbf7f8c0d401c5402968e72f60cac)
-We first define some more constants to keep our code readable. The first 4 are for our `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need a second color, so we add `YELLOW` as a new index:
+We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame
+[(Diff view)](/YogaSurfTech/pyqix/commit/174f30ed50b2e4fd687cfe431f65156c014ac020).
+
+We first define some more constants to keep our code readable. The first 4 constants are used by `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need a second color, so we add `YELLOW` as a new index:
 <pre>
 CENTER = 3
 CENTER_X = 1
@@ -72,11 +73,11 @@ FONT_SCORE = 2
 [...]
 YELLOW = 2
 </pre>
-Here is our global list of fonts
+Here is our global list of fonts:
 <pre>
 fonts = None
 </pre>
-We need two graphics for displaying the number of lives for each player we need a variable for current player, max number of players and for each player its number of lives, and points last but not least we add 3 more variables, for initial number of lives, where to blit the live-icons and at last a super simple example of a list-comprehension.
+We need two graphics for displaying the number of lives. Also we need a variable for current player, max number of players and for each player its number of lives, and points. Last but not least we add 3 more variables, for initial number of lives, where to blit the live-icons and at last a super simple example of a list-comprehension (again, if you want to understand this further, look at [Excerpt 2](/YogaSurfTech/pyqix/wiki/Excerpt-2:-What-are-lists-in-Python%3F)).
 <pre>
 active_live = None
 inactive_live = None
