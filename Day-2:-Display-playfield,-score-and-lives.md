@@ -4,15 +4,18 @@ Qix does not have many colors, so we will define constants to make our code more
 <pre>
 WHITE = 1
 </pre>
-then we define the colors from the game. I actually took them from a screenshot of Mame:
+Then we define the colors from the game. I actually took them from a screenshot of Mame. Also we define the playfield, as Qix is a 2-player game we will have a list with two lists inside (see [Excerpt 2](/YogaSurfTech/pyqix/wiki/Excerpt-2:-What-are-lists-in-Python%3F) for more details). 
 <pre>
 color = [(0, 0, 0), (255, 255, 255), (255, 255, 73), (217, 92, 74), (128, 128, 128)]
 # ------- per player --------
-playfield = [[], []]  # the array of vertex, holding the borders of the game</pre>
+playfield = [[], []]  # the array of vertex, holding the borders of the game
+</pre>
+Now we need a centrl method in Qix: drawing lines. Fortunately, pygame can draw lines for us, so it is again a very thin wrapper. Note here though, we are not using the 256x256 original game resolution, but the native resolution of our game. Reason is that the lines would look very jerky ain motion and blocky. You can check it out by setting the constants `WIDTH` and `HEIGHT` to 256
 <pre>
 def hal_draw_line(arg_screen, arg_color, point_1, point_2,):
     pygame.draw.line(arg_screen, arg_color, point_1, point_2)
 </pre>
+This method will just draw lines which are stored in a list of coordinates
 <pre>
 def draw_list(p_list, arg_color, closed=True):
     upper_limit = len(p_list)
@@ -23,36 +26,41 @@ def draw_list(p_list, arg_color, closed=True):
                       p_list[index],
                       p_list[(index + 1) % len(p_list)])
 </pre>
+Now we create a new method to paint our playfield (no worries, it will get more complex in the next days..). Now it just draws our playfield in white color.
 <pre>
 def paint_playfield():
     draw_list(playfield[0], color[WHITE])
 </pre>
-
+Having our new method it needs to be called in our `paint_game()` method:
 <pre>
 def paint_game():
     [...]
     paint_playfield()
 </pre>
+Here we return the initial dimensions of the playfield which are `(16, 39)-(240, 239)`. Note here how we need use the scale factors to still work with the original 256x256 coordinates.
 <pre>
 def new_playfield():
     x1, y1 = (int(16 * X_SCALE), int(39 * Y_SCALE))
     x2, y2 = (int(240 * X_SCALE), int(239 * Y_SCALE))
     return [(x1, y1), (x1, y2), (x2, y2), (x2, y1)]
 </pre>
-
+As we have two players in our game we need a function to reset each playfield separately (for example if on eplayer finishes a level). This is done here:
 <pre>
 def reset_playfield(index_player):
     global playfield
     playfield[index_player] = new_playfield()
 </pre>
-
+Now we just have to initialize our playfield and use the first list in our playfield array:
 <pre>
 def init():
     [...]
     reset_playfield(0)
 </pre>
-## load fonts and live icons and print score, lives and claim
 
+## load fonts and live icons and print score, lives and claim
+We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame.
+[(Diff view)](/YogaSurfTech/pyqix/commit/6c9174cc4c5d3e0546e6384e8c4875256788921c#diff-da4374961cdb33cdebbae966591e8484c04dbf7f8c0d401c5402968e72f60cac)
+We first define some more constants to keep our code readable. The first 4 are for our `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need a second color, so we add `YELLOW` as a new index:
 <pre>
 CENTER = 3
 CENTER_X = 1
@@ -64,15 +72,15 @@ FONT_SCORE = 2
 [...]
 YELLOW = 2
 </pre>
-
+Here is our global list of fonts
 <pre>
 fonts = None
 </pre>
-
+We need two graphics for displaying the number of lives for each player we need a variable for current player, max number of players and for each player its number of lives, and points last but not least we add 3 more variables, for initial number of lives, where to blit the live-icons and at last a super simple example of a list-comprehension.
 <pre>
 active_live = None
 inactive_live = None
-[...]frame_counter = 0  # counts the frames (updating qix not every frame)
+[...]
 current_player = 0
 max_player = 2
 # ------- per player --------
@@ -84,7 +92,10 @@ start_player_lives = 3
 live_coord = (234, 14)
 highscore = [(30000, "QIX") for i in range(10)]
 </pre>
-
+Here is our central method of printing text. It is again a wrapper around pygame´s font method, but with some small, nice details:
+* we return the final dimensions of the printed text (width and height)
+* we can center the text horizontal or vertically (or both)
+* we are first creating a temporary surface with the text and the blit this surface to the "game screen"
 <pre>
 def print_at(str_text, coords, txt_color=color[YELLOW], center_flags=0, anti_aliasing=1, use_font=FONT_NORMAL):
     if center_flags & 0x04 == 0:
@@ -103,19 +114,17 @@ def print_at(str_text, coords, txt_color=color[YELLOW], center_flags=0, anti_ali
     hal_blt(text, text_pos)
     return text_pos[2:]
 </pre>
-
+In `paint_score` you see the print_at method in action: as the score is aligned to the right side, we need to calculate the coordinates according to the width of the score in this way we need to use the above mentioned `NO_BLIT`-constant.
 <pre>
 def paint_score():
     print_at("%d  %s" % (highscore[0][0], highscore[0][1]), (0, 13),
              txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
     for score in range(max_player):      # paint score for both player
-        text = fonts[FONT_SCORE].render(str(points[score]), 0, color[WHITE])
-        text_pos = text.get_rect()
-        text_pos.left = 232 - text_pos.width / X_SCALE
-        text_pos.top = (16.0 + score * 11)
-        hal_blt(text, text_pos)
+        dim = print_at(str(points[score]), (0, 0), color[WHITE], center_flags=NO_BLIT, use_font=FONT_SCORE)
+        coords = (232 - dim[0] / X_SCALE, 16 + score * 11)
+        print_at(str(points[score]), coords, color[WHITE], use_font=FONT_SCORE)
 </pre>
-
+Another usecase of the print_at method to show the claimed area in a centered way by using `CENTER_X`. here we also display the live-icons. Qix shows you all lives as dark red, and highlights the current one as white:
 <pre>
 def paint_claimed_and_lives():
     print_at("CLAIMED", (0, 11), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
@@ -129,7 +138,7 @@ def paint_claimed_and_lives():
             else:
                 hal_blt(inactive_live, start_coord)
 </pre>
-
+We just call our two new methods in `paint_game()`
 <pre>
 def paint_game():
     [...]
@@ -137,7 +146,7 @@ def paint_game():
     [...]
     paint_claimed_and_lives()
 </pre>
-
+Obviously we need to initialize our font objects and need to load the live icons. As before, we rescale our images directly after loading them to the correct dimensions.
 <pre>
 def init():
     global window_surface, screen, logo,fonts, active_live, inactive_live
@@ -152,3 +161,6 @@ def init():
     inactive_live = pygame.transform.scale(inactive_live, (int((3.0/256) * WIDTH), int((3.0/256) * HEIGHT)))
     [...]
 </pre>
+## Endresult Day 2:
+[See complete file  here](/YogaSurfTech/pyqix/blob/6c9174cc4c5d3e0546e6384e8c4875256788921c/pyqix.py)
+So we have now set our stage. Everything is in place to start with the first interactive part: The player itself. 
