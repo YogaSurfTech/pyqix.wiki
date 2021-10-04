@@ -1,5 +1,7 @@
 ## create, init and paint playfield
-[(Diff view)](/YogaSurfTech/pyqix/commit/cada0d7c0964abb04fcf96180a2f5e298ed782c8)
+The first commit is simple: we want to draw a rectangle on our screen. Unfortunately we need to make it a little bit more complicated (what we do now we save later :) )
+[(Diff view)](/YogaSurfTech/pyqix/commit/cada0d7c0964abb04fcf96180a2f5e298ed782c8).
+
 Qix does not have many colors, so we will define constants to make our code more readable. Every constant is an index into our list of colors:
 <pre>
 WHITE = 1
