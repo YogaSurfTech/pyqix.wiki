@@ -15,7 +15,7 @@ There are 3 opponents:
 * fuse, an opponent following the player on unclaimed territory, if he pauses to long
 
 ## Original algorithms used?
-Interestingly we need to fully reinvent the game mechanics as the original approach was bitmap/memory based but todays approach will be vector based.
+Interestingly we need to fully reinvent the game mechanics as the original approach was bitmap/memory based but a modern approach should be vector based.
 ### bitmap approach:
 in bitmap approach you have an array with a byte per pixel. As the QIX-screen is 256x256 this means 65536 Bytes. If you set a byte to something different than 0, the corresponding pixel will lit (in different colors according to the value), if you want to check, if a pixel is lit, just read the byte and test if it is 0. So if you want to check for a collision between a line you want to paint and some other playfield elements, you calculate the points (via [Bresenham's line algorithm](https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm)) and before setting the pixels in your byte array, you check, if the value is zero. If not, you have a collision. This is from a computational point of view as fast as it gets. Unfortunately this nice approach works only for very simple graphics: you need an all-black background, you can not really differentiate what you hit, except by color and in todays resolution this approach would be not workable, as you would need to color-code your enemies .
 ### vector approach:
