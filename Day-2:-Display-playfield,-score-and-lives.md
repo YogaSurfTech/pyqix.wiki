@@ -61,7 +61,7 @@ def init():
 
 ## load fonts and live icons and print score, lives and claim
 We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame
-[(Diff view)](/YogaSurfTech/pyqix/commit/174f30ed50b2e4fd687cfe431f65156c014ac020).
+[(Diff view)](/YogaSurfTech/pyqix/commit/f3e6a95223fdd42b85f3a31e7622e4fdafb94cfd).
 
 We first define some more constants to keep our code readable. The first 4 constants are used by `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need a second color, so we add `YELLOW` as a new index:
 <pre>
