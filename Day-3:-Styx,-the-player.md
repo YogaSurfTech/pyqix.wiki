@@ -667,3 +667,6 @@ def handle_movement():
     if down:
         movement[1] += player_speed[spd_idx]
 </pre>
+
+Endresult Day 3:
+[See complete file here](YogaSurfTech/pyqix/blob/3e08ea87bcaa4ddf8fc42d7d1cc9a28a8719af45/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering 💯% of the area ..
