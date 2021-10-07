@@ -1,6 +1,6 @@
 # initialize and paint player
 [(Diff view)](/YogaSurfTech/pyqix/commit/b2214f9b45708660a08c9fb99ff92bc2aba440f0)
-<pre>
+```python
 PLAYER = 5
 [...]
 color = [(0, 0, 0), (255, 255, 255), (255, 255, 73), (217, 92, 74), (128, 128, 128), (255, 73, 73)]
@@ -9,20 +9,20 @@ player_coords = [[], []] # an x/y coordinate
 [...]
 player_size = 3.0 * X_SCALE
 player_start = [128*X_SCALE, 239*Y_SCALE]
-</pre>
-<pre>
+```
+```python
 def hal_draw_rect(point_1, point_2, arg_color):
     pygame.draw.rect(screen, arg_color, (point_1[0], point_1[1], point_2[0] - point_1[0], point_2[1] - point_1[1]))
-</pre>
-<pre>
+```
+```python
 def vector_add(v1, v2):
     return [v1[0] + v2[0], v1[1] + v2[1]]
-</pre>
-<pre>
+```
+```python
 def vector_sub(v1, v2):
     return [v1[0] - v2[0], v1[1] - v2[1]]
-</pre>
-<pre>
+```
+```python
 def paint_player():
     pos = player_coords[current_player]
     player = [vector_add(pos, (-player_size, 0)), vector_add(pos, (0, player_size)),
@@ -32,48 +32,48 @@ def paint_player():
         hal_draw_rect(vector_sub(pos, (X_SCALE-1, Y_SCALE-1)), vector_add(pos, (X_SCALE-1, Y_SCALE-1)), color[WHITE])
     else:
         hal_draw_rect(pos, vector_add(pos, (1, 1)), color[WHITE])  # add single pixel (pygame draws a 3x3 rect on w=0)
-</pre>
-<pre>
+```
+```python
 def paint_game():
     [...]
     paint_player()
-</pre>
-<pre>
+```
+```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords
     [...]
     player_lives = [start_player_lives, start_player_lives]
     player_coords = [player_start, player_start]
-</pre>
+```
 # move player on playfield
 [(Diff view)](/YogaSurfTech/pyqix/commit/b2214f9b45708660a08c9fb99ff92bc2aba440f0)
-<pre>
+```python
 import math
 import itertools
-</pre>
+```
 
-<pre>
+```python
 player_speed = [0.5 * X_SCALE, 1 * X_SCALE]
 pressed_keys = []  # sequence of pressed keys 
 [...]
 up = down = left = right = False
-</pre>
+```
 
-<pre>
+```python
 def vector_equal(v1, v2, epsilon=0.00001):
     delta = (v1[0] - v2[0])**2 + (v1[1] - v2[1])**2
     return delta < epsilon
-</pre>
+```
 
-<pre>
+```python
 def pairwise(iterable):
     """s -> (s0,s1), (s1,s2), (s2, s3), ..."""
     a, b = itertools.tee(iterable)
     next(b, None)
     return zip(a, b)
-</pre>
+```
 
-<pre>
+```python
 def distance_point_line(pt, l1, l2, sqrt=True):
     """returns distance between point and line segment
     optionally omits calculating square root if only comparison is needed
@@ -109,9 +109,9 @@ def distance_point_line(pt, l1, l2, sqrt=True):
     if sqrt:
         retval = math.sqrt(retval)
     return retval
-</pre>
+```
 
-<pre>
+```python
 def intersect_line(p1, p2, p3, p4, strict=False):
     """
     This function will intersect the two lines given by two points each
@@ -173,9 +173,9 @@ def intersect_line(p1, p2, p3, p4, strict=False):
             if 0.0 <= t1 <= 1.0 and 0.0 <= t2 <= 1.0:  # point has to be on line segment
                 retval = (p3[0] + t2 * d2[0], p3[1] + t2 * d2[1])
     return retval
-</pre>
+```
 
-<pre>
+```python
 def is_inside(polygon, candidate, outside_point=(), strict=True):
     """
     will determine, if a given candidate point is inside the polygon
@@ -222,9 +222,9 @@ def is_inside(polygon, candidate, outside_point=(), strict=True):
                 # if type(intersect[0]) == type(float(0)):
                 intersection_count += 1
     return (intersection_count % 2) == 1
-</pre>
+```
 
-<pre>
+```python
 def find_intersect_index(arg_poly, point, candidates=None, close=True):
     """
     find the line segment on which a given point resides
@@ -250,8 +250,8 @@ def find_intersect_index(arg_poly, point, candidates=None, close=True):
         if xl <= (point[0]) <= xh and yl <= (point[1]) <= yh:
             retval.append(index_src)
     return retval
-</pre>
-<pre>
+```
+```python
 def get_first_collision(collision, ignore_pt=(-1, -1)):
     """examines a collision result and returns either the ignore_pt, if collision only happened in
     ignore_pt or the other point of the collision"""
@@ -267,9 +267,9 @@ def get_first_collision(collision, ignore_pt=(-1, -1)):
                 candidate = collide
                 break
     return candidate
-</pre>
+```
 
-<pre>
+```python
 def check_line_vs_poly(p1, p2, poly_path, close=True, sort=True):
     """collides a line with a polygon
     returns a list of points or lines(collinear) with collisions"""
@@ -293,9 +293,9 @@ def check_line_vs_poly(p1, p2, poly_path, close=True, sort=True):
     if sort:
         retval.sort(key=local_distance)
     return retval
-</pre>
+```
 
-<pre>
+```python
 def move_player(movement):
     if [0, 0] == movement:
         return player_coords[current_player]
@@ -326,9 +326,9 @@ def move_player(movement):
                 collision = check_line_vs_poly(player_coords[current_player], candidate, tmp, close=False)
                 candidate = get_first_collision(collision, ignore_pt=player_coords[current_player])
     return candidate
-</pre>
+```
 
-<pre>
+```python
 def handle_movement():
     movement = [0, 0]
     if left:
@@ -341,9 +341,9 @@ def handle_movement():
         movement[1] += player_speed[1]
     if player_lives[current_player] > 0:
         player_coords[current_player] = move_player(movement)
-</pre>
+```
 
-<pre>
+```python
 def press_key(key):
     global pressed_keys, left, right, up, down
     if key in [pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN]:
@@ -358,9 +358,9 @@ def press_key(key):
         up = True
     if key == pygame.K_DOWN and pygame.K_UP not in pressed_keys:
         down = True
-</pre>
+```
 
-<pre>
+```python
 def release_key(key):
     global pressed_keys, left, right, up, down
     if key in [pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN]:
@@ -378,9 +378,9 @@ def release_key(key):
         up = status
     if key == pygame.K_DOWN and pygame.K_UP not in pressed_keys:
         down = status
-</pre>
+```
 
-<pre>
+```python
 def gameloop(): 
    [...]
                 if event.type == KEYDOWN:
@@ -389,11 +389,11 @@ def gameloop():
                     release_key(event.key)
             handle_movement()
   [...]
-</pre>
+```
 
 # move player roaming 2 move modes
 [(Diff view)](/YogaSurfTech/pyqix/commit/645c44fd89be3160989e9eaf212d3a458819d467)
-<pre>
+```python
 MM_GRID = "grid"         # MoveModes
 MM_SPEED_FAST = "fast"
 MM_SPEED_SLOW = "slow"
@@ -410,23 +410,23 @@ player_start = [int(128*X_SCALE), int(239*Y_SCALE)]
 move_mode = [] # holds state and sub_state(for movement) of the general game
 [...]
 fire_slow = fire_fast = up = down = left = right = False
-</pre>
+```
 
-<pre>
+```python
 def paint_playerpath():
     idx = 0  # paint playerpath
     if path_mode == MM_SPEED_FAST:
         idx = 1
     draw_list(players_path, path_colors[idx], False)
-</pre>
+```
 
-<pre>
+```python
 def paint_game():
     [...]
     paint_player()
-</pre>
+```
 
-<pre>
+```python
 def move_player(movement):
     global move_mode, players_path, path_mode
     [...]
@@ -490,16 +490,16 @@ def move_player(movement):
     # we are not allowing moving outside the playfield
     if not is_inside(playfield[current_player], candidate, strict=False):
         candidate = player_coords[current_player]
-</pre>
+```
 
-<pre>
+```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode
     [...]
     move_mode = [MM_GRID, MM_SPEED_SLOW]
-</pre>
+```
 
-<pre>
+```python
 def press_key(key):
     global pressed_keys, left, right, up, down, fire_slow, fire_fast
     [...]
@@ -507,9 +507,9 @@ def press_key(key):
         fire_slow = True
     if key == pygame.K_LCTRL:
         fire_fast = True
-</pre>
+```
 
-<pre>
+```python
 def release_key(key):
     global pressed_keys, left, right, up, down, fire_slow, fire_fast
     [...]
@@ -517,24 +517,24 @@ def release_key(key):
         fire_slow = status
     if key == pygame.K_LCTRL:
         fire_fast = status
-</pre>
+```
 
 # splitting playfield after roaming
 [(Diff view)](/YogaSurfTech/pyqix/commit/3e08ea87bcaa4ddf8fc42d7d1cc9a28a8719af45)
-<pre>
+```python
 fill_colors = [(145, 36, 18), (0, 127, 127)] # colors of slow/fast fill
 [...]
 old_polys = [[], []]
 old_poly_colors = [[], []]
-</pre>
+```
 
-<pre>
+```python
 def hal_fill_poly(arg_screen, arg_color, point_list):
     if len(point_list) > 2:
         pygame.draw.polygon(arg_screen, arg_color, point_list)
-</pre>
+```
 
-<pre>
+```python
 def remove_double_vertex(polygon):
     """
     will remove all double vertexes in a polygon list TODO use faster ALGO
@@ -550,9 +550,9 @@ def remove_double_vertex(polygon):
     for index in removals:
         del polygon[index]
     return polygon
-</pre>
+```
 
-<pre>
+```python
 def calc_area(polygon):
     retval = 0
     for index in range(0, len(polygon)):
@@ -560,18 +560,18 @@ def calc_area(polygon):
         v2 = polygon[(index + 1) % len(polygon)]
         retval += (v1[0] * v2[1] - v1[1] * v2[0])
     return retval / 2.0
-</pre>
+```
 
-<pre>
+```python
 def paint_playfield():
     for idx, iter_poly in enumerate(old_polys[current_player]):
         hal_fill_poly(screen, old_poly_colors[current_player][idx], iter_poly)
     for iter_poly in old_polys[current_player]:
         draw_list(iter_poly, color[WHITE])
     [...]
-</pre>
+```
 
-<pre>
+```python
 def split_polygon(arg_poly, path):
     """
      this is one of the heart routines of qix, the splitPolygon method,
@@ -615,9 +615,9 @@ def split_polygon(arg_poly, path):
     poly1 = remove_double_vertex(poly1)
     poly2 = remove_double_vertex(poly2)
     return poly1, poly2
-</pre>
+```
 
-<pre>
+```python
 def move_player(movement):
     global move_mode, players_path, path_mode
     global old_polys, old_poly_colors, points, playfield
@@ -647,9 +647,9 @@ def move_player(movement):
                 move_mode[0] = MM_GRID
      [...]
 
-</pre>
+```
 
-<pre>
+```python
 def handle_movement():
     global path_mode
     [...]
@@ -666,7 +666,7 @@ def handle_movement():
         movement[1] -= player_speed[spd_idx]
     if down:
         movement[1] += player_speed[spd_idx]
-</pre>
+```
 
 Endresult Day 3:
-[See complete file here](YogaSurfTech/pyqix/blob/3e08ea87bcaa4ddf8fc42d7d1cc9a28a8719af45/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering 💯% of the area ..
+[See complete file here](YogaSurfTech/pyqix/blob/3e08ea87bcaa4ddf8fc42d7d1cc9a28a8719af45/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
