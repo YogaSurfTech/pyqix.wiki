@@ -155,4 +155,4 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
             [...]
 ```
 # End result day 1:
-[See complete file here](/YogaSurfTech/pyqix/blob/43dade6c67508fd8c0aa440fda580e9b653cf4bc/pyqix.py). We have our pygame window open can load graphics and show them on the screen.
+[See complete file here](/YogaSurfTech/pyqix/blob/b6c7d669f63b402b4ec4bce89df6d8f183af94aa/pyqix.py). We have our pygame window open can load graphics and show them on the screen.
