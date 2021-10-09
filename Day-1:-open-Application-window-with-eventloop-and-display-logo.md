@@ -6,13 +6,13 @@ We start with an empty file and just output our title message, so people can rea
 if __name__ == '__main__':
     print("pyQix")
     print("-----")
-    print("(c) 2021 YogaSurfTech) https://github.com/YogaSurfTech/pyqix")
+    print("(c) 2021 YogaSurfTech https://github.com/YogaSurfTech/pyqix")
     print("A faithful remake of the Taito classic arcade game QIX in Python. ")
     print("On the occasion of the 40th anniversary of the release at 18th. October 2021")
 ```
 
 ## init pygame and window surface
-We continue then with adding to our small script the pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. Important here is that we initiate _once _the pygame system (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT event to end the application [(Diff view)](/YogaSurfTech/pyqix/commit/1b2c03ffd4624a0c017cb2ed5fa0998787bffe8a).
+We continue then with adding to our small script the pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. Important here is that we initiate _once _the pygame system (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT event to end the application [(Diff view)](/YogaSurfTech/pyqix/commit/cae140f5b0b02a98bc20bc81e1b306b010ea6df2).
 ```python
 import pygame
 from pygame.locals import *
@@ -45,7 +45,7 @@ if __name__ == '__main__':
 ```
 
 ## loading logo scaling game screen to window blitting it onto surface
-We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window [(Diff view)](/YogaSurfTech/pyqix/commit/071cca1729a05fd6e6d209daeb734771ea9bbb39).
+We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window [(Diff view)](/YogaSurfTech/pyqix/commit/dcd0c5ab02e0d58429b6c984503377c729c3c567).
 
 We need another build-in python module for creating file paths and do not have to struggle with "/" or "\\". This very common module is called `os`
 ```python
@@ -56,13 +56,16 @@ We add the game resolution as constants and calculate the global scaling factor 
 WIDTH = 1024
 HEIGHT = 1024
 [..]
-X_SCALE = (WIDTH / 256.0)
-Y_SCALE = (HEIGHT / 256.0)
+GAME_WIDTH = 256.0 # internal game logic resolution
+GAME_HEIGHT = 256.0
+X_SCALE = (WIDTH / GAME_WIDTH)
+Y_SCALE = (HEIGHT / GAME_HEIGHT)
 ```
 
 Then we add the screen and logo as global variables:
 ```python
 screen = None
+[..]
 logo = None
 ```
 
@@ -117,13 +120,13 @@ Last step is the modification of the gameloop to call `paint_game()` and display
 ## implementing fixed timeloop
 The gameloop is the heart of our game and it is important to get it right. Otherwise your game may run too slow or too fast on different HW. The best and most comprehensive explanation is found here: https://dewitters.com/dewitters-gameloop/ .
 We want to make sure our game runs with 60 FPS and the gameloop (tomorrow) will be called 60 times per second while we paint as much frames as we can.
-So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time [(Diff view)](/YogaSurfTech/pyqix/commit/43dade6c67508fd8c0aa440fda580e9b653cf4bc).
+So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time [(Diff view)](/YogaSurfTech/pyqix/commit/b6c7d669f63b402b4ec4bce89df6d8f183af94aa).
 ```python
 TPS = 60  # number of game updates per second
 SKIP_TICKS = 1000 / TPS  # ms to start skipping frames
 MAX_FRAMESKIP = 5  # no we calc max updates (if we are behind) before displaying
 MAX_TIMESKIP = 2000  # max Time we try to catch up until we just reset counter
-
+[...]
 frame_counter = 0  # counts the frames 
 ```
 
