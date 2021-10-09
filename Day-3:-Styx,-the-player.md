@@ -1,17 +1,17 @@
 # initialize and paint player
-[(Diff view)](/YogaSurfTech/pyqix/commit/b2214f9b45708660a08c9fb99ff92bc2aba440f0)
+[(Diff view)](/YogaSurfTech/pyqix/commit/3059b81538cf694625006a7205a26dacb26f0473)
 ```python
-PLAYER = 5
-[...]
-color = [(0, 0, 0), (255, 255, 255), (255, 255, 73), (217, 92, 74), (128, 128, 128), (255, 73, 73)]
+RED = 6
 [...]
 player_coords = [[], []] # an x/y coordinate
 [...]
-player_size = 3.0 * X_SCALE
-player_start = [128*X_SCALE, 239*Y_SCALE]
+player_size = 3.0
+player_start = [128, 239]
 ```
 ```python
 def hal_draw_rect(point_1, point_2, arg_color):
+    point_1 = (point_1[0] * X_SCALE, point_1[1] * Y_SCALE)
+    point_2 = (point_2[0] * X_SCALE, point_2[1] * Y_SCALE)
     pygame.draw.rect(screen, arg_color, (point_1[0], point_1[1], point_2[0] - point_1[0], point_2[1] - point_1[1]))
 ```
 ```python
@@ -26,10 +26,10 @@ def vector_sub(v1, v2):
 def paint_player():
     pos = player_coords[current_player]
     player = [vector_add(pos, (-player_size, 0)), vector_add(pos, (0, player_size)),
-              vector_add(pos, (player_size,  0)), vector_add(pos, (0, -player_size))]
-    draw_list(player, color[PLAYER], True)
+              vector_add(pos, (player_size, 0)), vector_add(pos, (0, -player_size))]
+    draw_list(player, color[RED], True)
     if X_SCALE > 1.0:
-        hal_draw_rect(vector_sub(pos, (X_SCALE-1, Y_SCALE-1)), vector_add(pos, (X_SCALE-1, Y_SCALE-1)), color[WHITE])
+        hal_draw_rect(vector_add(pos, (-1, -1)), vector_add(pos, (1, 1)), color[WHITE])
     else:
         hal_draw_rect(pos, vector_add(pos, (1, 1)), color[WHITE])  # add single pixel (pygame draws a 3x3 rect on w=0)
 ```
@@ -46,15 +46,16 @@ def init():
     player_coords = [player_start, player_start]
 ```
 # move player on playfield
-[(Diff view)](/YogaSurfTech/pyqix/commit/b2214f9b45708660a08c9fb99ff92bc2aba440f0)
+[(Diff view)](/YogaSurfTech/pyqix/commit/a08db5cdea03984db8de9a923a0a1c43687160fd)
 ```python
 import math
 import itertools
 ```
 
 ```python
-player_speed = [0.5 * X_SCALE, 1 * X_SCALE]
-pressed_keys = []  # sequence of pressed keys 
+player_speed = [0.5, 1]
+pressed_keys = []  # sequence of pressed keys and current state
+new_playfield = [(16, 39), (16, 239), (240, 239), (240, 39)]
 [...]
 up = down = left = right = False
 ```
@@ -390,9 +391,15 @@ def gameloop():
             handle_movement()
   [...]
 ```
+At last we update the printed message to give users an instruction how to move the Styx:
+```python
+    print("Controls:")
+    print("The standard MAME keyset is used:")
+    print("Cursor keys are Joystick")
+```
 
 # move player roaming 2 move modes
-[(Diff view)](/YogaSurfTech/pyqix/commit/645c44fd89be3160989e9eaf212d3a458819d467)
+[(Diff view)](/YogaSurfTech/pyqix/commit/932f3b1a22fce6871278fa2ce46b70b744140c9e)
 ```python
 MM_GRID = "grid"         # MoveModes
 MM_SPEED_FAST = "fast"
@@ -400,12 +407,15 @@ MM_SPEED_SLOW = "slow"
 MM_VERTICAL = "free_vertical"
 MM_HORIZONTAL = "free_horizontal"
 [...]
-path_colors = [(145, 36, 18), (0, 127, 127)] # colors of slow/fast path
+GREY = 5
+[...]
+BLUE = 7
+GREEN = 8
+DARKRED = 9
+CYAN = 10
 [...]
 path_mode = None
 players_path = []  # the path the player will draw on screen
-[...]
-player_start = [int(128*X_SCALE), int(239*Y_SCALE)]
 [...]
 move_mode = [] # holds state and sub_state(for movement) of the general game
 [...]
@@ -414,15 +424,16 @@ fire_slow = fire_fast = up = down = left = right = False
 
 ```python
 def paint_playerpath():
-    idx = 0  # paint playerpath
+    idx = DARKRED  # paint playerpath
     if path_mode == MM_SPEED_FAST:
-        idx = 1
-    draw_list(players_path, path_colors[idx], False)
+        idx = CYAN
+    draw_list(players_path, color[idx], False)
 ```
 
 ```python
 def paint_game():
     [...]
+    paint_playerpath()
     paint_player()
 ```
 
@@ -431,10 +442,9 @@ def move_player(movement):
     global move_mode, players_path, path_mode
     [...]
     if move_mode[0] == MM_GRID:
-        possible_move = find_intersect_index(playfield[current_player], 
-    player_coords[current_player])
+        possible_move = find_intersect_index(playfield[current_player], player_coords[current_player])
     [...]
-            if is_inside(playfield[current_player], short_candidate, strict=True) and (fire_slow or fire_fast):
+ if is_inside(playfield[current_player], short_candidate, strict=True) and (fire_slow or fire_fast):
                 # initialize a new PATH
                 move_mode[0] = MM_HORIZONTAL
                 if movement[0] == 0:
@@ -487,7 +497,7 @@ def move_player(movement):
 
         else:  # in roaming mode only move if fast or slow button is pressed
             candidate = list(player_coords[current_player])
-    # we are not allowing moving outside the playfield
+        # we are not allowing moving outside the playfield
     if not is_inside(playfield[current_player], candidate, strict=False):
         candidate = player_coords[current_player]
 ```
@@ -519,19 +529,25 @@ def release_key(key):
         fire_fast = status
 ```
 
-# splitting playfield after roaming
-[(Diff view)](/YogaSurfTech/pyqix/commit/3e08ea87bcaa4ddf8fc42d7d1cc9a28a8719af45)
 ```python
-fill_colors = [(145, 36, 18), (0, 127, 127)] # colors of slow/fast fill
-[...]
+if __name__ == '__main__':
+    [...]
+    print("<CTRL> is FAST button")
+    print("<ALT> is SLOW button")
+    [...]
+```
+# splitting playfield after roaming
+[(Diff view)](/YogaSurfTech/pyqix/commit/716b9bb798a03f4c9f515e703bc116d6174880d2)
+```python
 old_polys = [[], []]
 old_poly_colors = [[], []]
 ```
 
 ```python
-def hal_fill_poly(arg_screen, arg_color, point_list):
+def hal_fill_poly(point_list, arg_color):
     if len(point_list) > 2:
-        pygame.draw.polygon(arg_screen, arg_color, point_list)
+        transformed = [(pnt[0] * X_SCALE, pnt[1] * Y_SCALE) for pnt in point_list]
+        pygame.draw.polygon(screen, arg_color, transformed)
 ```
 
 ```python
@@ -560,15 +576,6 @@ def calc_area(polygon):
         v2 = polygon[(index + 1) % len(polygon)]
         retval += (v1[0] * v2[1] - v1[1] * v2[0])
     return retval / 2.0
-```
-
-```python
-def paint_playfield():
-    for idx, iter_poly in enumerate(old_polys[current_player]):
-        hal_fill_poly(screen, old_poly_colors[current_player][idx], iter_poly)
-    for iter_poly in old_polys[current_player]:
-        draw_list(iter_poly, color[WHITE])
-    [...]
 ```
 
 ```python
@@ -618,13 +625,23 @@ def split_polygon(arg_poly, path):
 ```
 
 ```python
+def paint_playfield():
+    for idx, iter_poly in enumerate(old_polys[current_player]):
+        hal_fill_poly(screen, old_poly_colors[current_player][idx], iter_poly)
+    for iter_poly in old_polys[current_player]:
+        draw_list(iter_poly, color[WHITE])
+    [...]
+```
+
+
+
+```python
 def move_player(movement):
     global move_mode, players_path, path_mode
     global old_polys, old_poly_colors, points, playfield
     [...]
-                candidate = candidate_tmp  # player touches playfield => split field and end free_mode
-                players_path.pop()
-                players_path.append((int(round(candidate[0])), int(round(candidate[1]))))
+                players_path = [(int(x[0]), int(x[1])) for x in players_path]
+                candidate =  players_path[-1]
                 # 1st: split playfield
                 poly1, poly2 = split_polygon(playfield[current_player], list(players_path))
                 old_playfield_area = abs(calc_area(playfield[current_player]))
@@ -632,16 +649,18 @@ def move_player(movement):
                 playfield[current_player] = poly1
                 old_polys[current_player].append(poly2)
                 # 3rd: calc points, add color and handle supersparx on path
-                i = 1
+                i = CYAN
+                slow_factor = 1
                 if path_mode == MM_SPEED_SLOW:
-                    i = 0
+                    i = DARKRED
+                    slow_factor = 2
                 playfield_area = abs(calc_area(playfield[current_player]))
-                complete = abs(calc_area(new_playfield()))
+                complete = abs(calc_area(new_playfield))
                 old_percentage = old_playfield_area * 100 / complete
                 new_percentage = playfield_area * 100 / complete
-                new_points = int((old_percentage - new_percentage) * 100) * (2 - i)
+                new_points = int((old_percentage - new_percentage) * 100) * slow_factor
                 points[current_player] += new_points
-                old_poly_colors[current_player].append(fill_colors[i])
+                old_poly_colors[current_player].append(color[i])
                 path_mode = None
                 players_path = []
                 move_mode[0] = MM_GRID
@@ -669,4 +688,4 @@ def handle_movement():
 ```
 
 Endresult Day 3:
-[See complete file here](YogaSurfTech/pyqix/blob/3e08ea87bcaa4ddf8fc42d7d1cc9a28a8719af45/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
+[See complete file here](YogaSurfTech/pyqix/blob/716b9bb798a03f4c9f515e703bc116d6174880d2/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
