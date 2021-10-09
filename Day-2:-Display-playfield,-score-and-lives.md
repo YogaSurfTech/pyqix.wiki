@@ -1,21 +1,29 @@
 ## create, init and paint playfield
 The first commit is simple: we want to draw a rectangle on our screen. Unfortunately we need to make it a little bit more complicated (what we do now we save later :) )
-[(Diff view)](/YogaSurfTech/pyqix/commit/cada0d7c0964abb04fcf96180a2f5e298ed782c8).
+[(Diff view)](/YogaSurfTech/pyqix/commit/dda763b1e5f1fdf2e8244217b10f540c1926411c).
 
 Qix does not have many colors, so we will define constants to make our code more readable. Every constant is an index into our list of colors:
 ```python
+BLACK = 0
 WHITE = 1
 ```
 Then we define the colors from the game. I actually took them from a screenshot of Mame. Also we define the playfield, as Qix is a 2-player game we will have a list with two lists inside (see [Excerpt 2](/YogaSurfTech/pyqix/wiki/Excerpt-2:-What-are-lists-in-Python%3F) for more details). 
 ```python
-color = [(0, 0, 0), (255, 255, 255), (255, 255, 73), (217, 92, 74), (128, 128, 128)]
+color = [(0, 0, 0), (255, 255, 255), (73, 73, 73),        # BLACK,   WHITE,  DARKGREY
+         (255, 255, 73), (217, 92, 74), (128, 128, 128),  # YELLOW,  MIDRED, GREY
+         (255, 73, 73), (73, 73, 255), (73, 255, 73),     # RED,     BLUE,   GREEN,
+         (145, 36, 18), (0, 127, 127)]                    # DARKRED, CYAN
 # ------- per player --------
 playfield = [[], []]  # the array of vertex, holding the borders of the game
+# ---------------------
+new_playfield = [(16, 39), (16, 239), (240, 239), (240, 39)]
 ```
-Now we need a centrl method in Qix: drawing lines. Fortunately, pygame can draw lines for us, so it is again a very thin wrapper. Note here though, we are not using the 256x256 original game resolution, but the native resolution of our game. Reason is that the lines would look very jerky ain motion and blocky. You can check it out by setting the constants `WIDTH` and `HEIGHT` to 256
+Now we need a central method in Qix: drawing lines. Fortunately, pygame can draw lines for us, so it is again a very thin wrapper. Note here though, we are using again the 256x256 original game resolution, and scaling to the native resolution of our game. You can check it out by changing the constants `WIDTH` and `HEIGHT` to lower values like 128 or even lower
 ```python
-def hal_draw_line(arg_screen, arg_color, point_1, point_2,):
-    pygame.draw.line(arg_screen, arg_color, point_1, point_2)
+ef hal_draw_line(point_1, point_2, arg_color):
+    point_1 = (point_1[0] * X_SCALE, point_1[1] * Y_SCALE)
+    point_2 = (point_2[0] * X_SCALE, point_2[1] * Y_SCALE)
+    pygame.draw.line(screen, arg_color, point_1, point_2)
 ```
 This method will just draw lines which are stored in a list of coordinates
 ```python
@@ -24,9 +32,8 @@ def draw_list(p_list, arg_color, closed=True):
     if not closed:
         upper_limit -= 1
     for index in range(0, upper_limit):
-        hal_draw_line(screen, arg_color,
-                      p_list[index],
-                      p_list[(index + 1) % len(p_list)])
+        hal_draw_line(p_list[index],
+                      p_list[(index + 1) % len(p_list)], arg_color)
 ```
 Now we create a new method to paint our playfield (no worries, it will get more complex in the next days..). Now it just draws our playfield in white color.
 ```python
@@ -39,18 +46,12 @@ def paint_game():
     [...]
     paint_playfield()
 ```
-Here we return the initial dimensions of the playfield which are `(16, 39)-(240, 239)`. Note here how we need use the scale factors to still work with the original 256x256 coordinates.
-```python
-def new_playfield():
-    x1, y1 = (int(16 * X_SCALE), int(39 * Y_SCALE))
-    x2, y2 = (int(240 * X_SCALE), int(239 * Y_SCALE))
-    return [(x1, y1), (x1, y2), (x2, y2), (x2, y1)]
-```
-As we have two players in our game we need a function to reset each playfield separately (for example if on eplayer finishes a level). This is done here:
+
+As we have two players in our game we need a function to reset each playfield separately (for example if one player finishes a level). This is done here:
 ```python
 def reset_playfield(index_player):
     global playfield
-    playfield[index_player] = new_playfield()
+    playfield[index_player] = new_playfield
 ```
 Now we just have to initialize our playfield and use the first list in our playfield array:
 ```python
@@ -58,22 +59,24 @@ def init():
     [...]
     reset_playfield(0)
 ```
-
+At last we will modify the screen.fill statememnt to make it clear we clear the screen in black:
+```python
+def gameloop():  # https://dewitters.com/dewitters-gameloop/
+        [...]
+        screen.fill(color[BLACK])
+        [...]
+```
 ## load fonts and live icons and print score, lives and claim
 We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame
-[(Diff view)](/YogaSurfTech/pyqix/commit/f3e6a95223fdd42b85f3a31e7622e4fdafb94cfd).
+[(Diff view)](/YogaSurfTech/pyqix/commit/4dc17b3a362737be0257f8bbb1f1398fe7f30171).
 
 We first define some more constants to keep our code readable. The first 4 constants are used by `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need a second color, so we add `YELLOW` as a new index:
 ```python
-CENTER = 3
-CENTER_X = 1
-CENTER_Y = 2
-NO_BLIT = 4     # just return the textual dimensions
-FONT_NORMAL = 0
-FONT_LARGE = 1
-FONT_SCORE = 2
-[...]
-YELLOW = 2
+BLACK = FONT_NORMAL = 0
+WHITE = CENTER_X = FONT_LARGE = 1
+DARKGREY = CENTER_Y = FONT_SCORE = 2
+YELLOW = CENTER = 3
+MIDRED = NO_BLIT = 4
 ```
 Here is our global list of fonts:
 ```python
@@ -159,11 +162,11 @@ def init():
              pygame.font.Font("data/qix-large.ttf", int(10.0 * Y_SCALE))]
     [...]
     active_live, _ = hal_load_image(os.path.join('data', 'qix_live_w.png'))
-    active_live = pygame.transform.scale(active_live, (int((3.0/256) * WIDTH), int((3.0/256) * HEIGHT)))
+    active_live = pygame.transform.scale(active_live, (int(3.0 * X_SCALE), int(3.0 * Y_SCALE)))
     inactive_live, _ = hal_load_image(os.path.join('data', 'qix_live_r.png'))
-    inactive_live = pygame.transform.scale(inactive_live, (int((3.0/256) * WIDTH), int((3.0/256) * HEIGHT)))
+    inactive_live = pygame.transform.scale(inactive_live,  (int(3.0 * X_SCALE), int(3.0 * Y_SCALE)))
     [...]
 ```
 ## Endresult Day 2:
-[See complete file  here](/YogaSurfTech/pyqix/blob/6c9174cc4c5d3e0546e6384e8c4875256788921c/pyqix.py)
+[See complete file  here](/YogaSurfTech/pyqix/blob/4dc17b3a362737be0257f8bbb1f1398fe7f30171/pyqix.py)
 So we have now set our stage. Everything is in place to start with the first interactive part: The player itself. 
