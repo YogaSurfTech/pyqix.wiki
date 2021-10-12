@@ -55,7 +55,6 @@ import itertools
 ```python
 player_speed = [0.5, 1]
 pressed_keys = []  # sequence of pressed keys and current state
-new_playfield = [(16, 39), (16, 239), (240, 239), (240, 39)]
 [...]
 up = down = left = right = False
 ```
