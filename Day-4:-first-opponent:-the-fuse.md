@@ -85,7 +85,7 @@ def move_fuse():
         if fuse[2] > fuse_sleep:  # TODO: add up time player is waiting on path
             fuse[3] = True
             fuse[0:2] = calc_vertex_from_1d_path(players_path, fuse[0:2], 1, close=False)
-            if vector_equal(fuse[0:2], player_coords[current_player]):  # DONE: fuse catched player!
+            if vector_equal(fuse[0:2], player_coords[current_player]):  # fuse catches player!
                  fuse[0:2] = players_path[0]
         else:
             fuse[2] += SKIP_TICKS
