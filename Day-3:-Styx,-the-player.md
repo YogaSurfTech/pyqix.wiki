@@ -1,5 +1,5 @@
 # initialize and paint player
-[(Diff view)](/YogaSurfTech/pyqix/commit/3059b81538cf694625006a7205a26dacb26f0473)
+[(Diff view)](/YogaSurfTech/pyqix/commit/4396bb67742145f44c71927bd50bbc6a0f4fc21c)
 ```python
 RED = 6
 [...]
@@ -46,7 +46,7 @@ def init():
     player_coords = [player_start, player_start]
 ```
 # move player on playfield
-[(Diff view)](/YogaSurfTech/pyqix/commit/a08db5cdea03984db8de9a923a0a1c43687160fd)
+[(Diff view)](/YogaSurfTech/pyqix/commit/233f5543ae36cb1f50862997be8f4203047b925f)
 ```python
 import math
 import itertools
@@ -398,7 +398,7 @@ At last we update the printed message to give users an instruction how to move t
 ```
 
 # move player roaming 2 move modes
-[(Diff view)](/YogaSurfTech/pyqix/commit/932f3b1a22fce6871278fa2ce46b70b744140c9e)
+[(Diff view)](/YogaSurfTech/pyqix/commit/2af5f23b534b84f6fbf80c158e7cac3306e48c47)
 ```python
 MM_GRID = "grid"         # MoveModes
 MM_SPEED_FAST = "fast"
@@ -536,7 +536,7 @@ if __name__ == '__main__':
     [...]
 ```
 # splitting playfield after roaming
-[(Diff view)](/YogaSurfTech/pyqix/commit/716b9bb798a03f4c9f515e703bc116d6174880d2)
+[(Diff view)](/YogaSurfTech/pyqix/commit/4171152e802207422399bea8f83dfb460b8ee5a8)
 ```python
 old_polys = [[], []]
 old_poly_colors = [[], []]
