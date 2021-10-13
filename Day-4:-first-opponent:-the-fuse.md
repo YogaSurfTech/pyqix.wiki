@@ -152,7 +152,7 @@ def calc_max_exploding_line_steps():
         min(GAME_HEIGHT - player_coords[current_player][1], player_coords[current_player][0]))
                  / deathray_distance) + no_of_deathrays
     max_steps += max_steps * float(deathray_prolong) / deathray_distance  # adapt the no of jmps for diagonal line segm
-    return SKIP_TICKS * 3.0 * max_steps
+    return SKIP_TICKS * 2.0 * max_steps
 ```
 
 ```python
