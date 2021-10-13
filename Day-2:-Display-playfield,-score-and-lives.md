@@ -88,7 +88,7 @@ active_live = None
 inactive_live = None
 [...]
 current_player = 0
-max_player = 2
+max_player = 1
 # ------- per player --------
 [...]
 player_lives = [0, 0]  # num lives of both players
