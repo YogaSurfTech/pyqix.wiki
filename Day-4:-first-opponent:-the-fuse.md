@@ -1,17 +1,276 @@
 ## adding fuse: initialization, paint and move
+([Diff view](/YogaSurfTech/pyqix/commit/1b7602df7fd17f7c60a61b090d34a52547d4ec8f))
 ```python
+import random
+[...]
+fuse_sleep = 1000  # time of players wait until fuse starts chasing the player in ms
+fuse = [0, 0, 0, False]  # fuse hunts player, if he draws a line and stops[x,y,sleep_counter,visible]
+sprt_fuse = []  # the array of the fuse sprites
+[...]
 ```
 
 ```python
+def calc_vertex_from_1d_path(poly_path, start_vertex, offset, close=True):
+    """returns the dot according to (circular) 1d path + offset
+       DONE: on overshooting after the end path is considered circular
+        :param poly_path the polygon or path in question
+        :param start_vertex vertex on poly_path to start
+        :param offset distance to new vertex
+        :param close poly_path is either circular(True) or a polyline(False)
+    """
+    retval = list(start_vertex)
+    index = find_intersect_index(poly_path, start_vertex, close=close)
+    if len(index):
+        direction = int(math.copysign(1, offset))
+        index = index[-1]
+        p1 = start_vertex
+        if offset < 0:
+            index = (index + 1) % len(poly_path)
+            offset = - offset
+        while offset > 0:
+            index2 = (index + direction) % len(poly_path)  # this wraps around even if close = false!
+            p2 = poly_path[index2]
+            dx, dy = vector_sub(p2, p1)
+            subtract = (abs(dx)) + (abs(dy))
+            if subtract < offset:       # segments length smaller than offset ?
+                offset -= subtract      # subtract and continue on next segment
+                index = index2
+                p1 = poly_path[index]
+                if not close and index2 == len(poly_path)-1:  # not closed and reached last line segment ?
+                    retval[0] = p2[0]             # CLAMP the value to last vertex
+                    retval[1] = p2[1]
+                    offset = 0                    # exit while loop
+            else:
+                fx = min(dx, 1)
+                if dx < 0:
+                    fx = -1
+                fy = min(dy, 1)
+                if dy < 0:
+                    fy = -1
+                retval[0] = p1[0] + (offset * fx)
+                retval[1] = p1[1] + (offset * fy)
+                if len(find_intersect_index(poly_path, retval, close=close)) == 0:
+                    wtf = True
+                offset = 0              # exit while loop
+    return retval
+```
+
+```python
+def paint_playerpath():
+[...]
+    fuse_segment = find_intersect_index(players_path, fuse[:2], close=False)
+    if len(fuse_segment) > 0:
+        fuse_segment = fuse_segment[0] + 1
+    else:
+        fuse_segment = 0
+    draw_list(players_path[:fuse_segment], color[DARKGREY], False)
+    draw_list(players_path[fuse_segment:], color[idx], False)
+    if fuse_segment < len(players_path):
+        hal_draw_line(players_path[fuse_segment - 1], fuse[:2], color[DARKGREY])
+        hal_draw_line(fuse[:2], players_path[fuse_segment], color[idx])
+    if fuse[3]:  # paint fuse
+        show_sprite(sprt_fuse, fuse[:2])
+```
+
+```python
+def show_sprite(img_stack, position):
+    index = int(random.random() * len(img_stack))
+    pos = (position[0] - img_stack[index].get_width() / 2 / X_SCALE,
+           position[1] - img_stack[index].get_height() / 2 / Y_SCALE)
+    hal_blt(img_stack[index], pos)
+
+
+def move_fuse():
+    if move_mode[0] != MM_GRID:  # handle fuse movement
+        if fuse[2] > fuse_sleep:  # TODO: add up time player is waiting on path
+            fuse[3] = True
+            fuse[0:2] = calc_vertex_from_1d_path(players_path, fuse[0:2], 1, close=False)
+            if vector_equal(fuse[0:2], player_coords[current_player]):  # DONE: fuse catched player!
+                 fuse[0:2] = players_path[0]
+        else:
+            fuse[2] += SKIP_TICKS
+
+```
+
+```python
+def move_player(movement):
+    global move_mode, players_path, path_mode, half_frame_rate, fuse
+[...]
+fuse = [players_path[0][0], players_path[0][1], 0, False] # init fuse to hunt player
+[...]
+fuse[3] = False
+[...]
+fuse[:2] = players_path[0]
+```
+
+```python
+def handle_movement():
+[...]
+    if player_lives[current_player] > 0:
+        candidate = move_player(movement)
+        if move_mode[0] == MM_VERTICAL or move_mode[0] == MM_HORIZONTAL:
+            if candidate == player_coords[current_player] and not half_frame_rate:
+                move_fuse()
+        player_coords[current_player] = candidate
+```
+
+```python
+def init():
+    global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode,\
+        fuse, sprt_fuse
+[...]
+    for index in range(8):
+        tmp, size = hal_load_image(os.path.join('data', 'fuse', 'fuse_%d.png' % (index + 1)))
+        tmp = pygame.transform.scale(tmp, (max(int(size[2] * X_SCALE), 1), max(int(size[3] * Y_SCALE), 1)))
+        tmp.set_colorkey(Color(0))
+        sprt_fuse.append(tmp)
+[...]
+fuse = [0, 0, 0, False] # fuse hunts player, if he draws a line and stops[x,y,sleep_timer,visible]
 ```
 
 ## death anim and live counting
+[(Diff view)](/YogaSurfTech/pyqix/commit/94f3fb330fe2e34fa86ff4aabbbf148cdfb02161)
 ```python
+pressed_keys = []  # sequence of pressed keys and current state
+dead_counter = 0
+dead_count_dir = 1  # direction of dead anim
+is_dead = False
+deathray_distance = 4  # distance between diagonal lines
+no_of_deathrays = 8  # number of lines
+deathray_prolong = .5  # how many pixels every line grows after each 
 ```
 
 ```python
+def calc_max_exploding_line_steps():
+    """  Calculates the number of steps for death_anim to play so that all lines left the screen
+    :return: Number of steps so that no line segment is visible on screen anymore (to end dead animation)
+    """
+    max_steps = (max(  # what is the max number of steps to reach the border of screen
+        min(player_coords[current_player][0], player_coords[current_player][1]),
+        min(player_coords[current_player][1], GAME_WIDTH - player_coords[current_player][0]),
+        min(GAME_HEIGHT - player_coords[current_player][1], GAME_WIDTH - player_coords[current_player][0]),
+        min(GAME_HEIGHT - player_coords[current_player][1], player_coords[current_player][0]))
+                 / deathray_distance) + no_of_deathrays
+    max_steps += max_steps * float(deathray_prolong) / deathray_distance  # adapt the no of jmps for diagonal line segm
+    return SKIP_TICKS * 3.0 * max_steps
 ```
 
+```python
+def death_anim():
+    """shows the player animation in dependency of dead_counter (rays of diagonal lines)
+       is calculating the number of max dead_counter (to make all lines disappear)
+    """
+    global dead_counter
+    max_count = calc_max_exploding_line_steps()
+    i_end = int(float(dead_counter)/SKIP_TICKS)
+    if i_end < 10:
+        i_start = 1
+    else:
+        i_start = i_end - no_of_deathrays
+    for index in range(i_start, i_end):
+        for d1, d2 in [(1, 1), (-1, -1), (-1, 1), (1, -1)]:  # d1/d2 are x/y-directions
+            pt_end = (player_coords[current_player][0] + d1 * index * deathray_distance,
+                      player_coords[current_player][1] + d2 * index * deathray_distance)
+            p1 = (pt_end[0] - deathray_prolong * d1 * index, pt_end[1] + deathray_prolong * d2 * index)
+            p2 = (pt_end[0] + deathray_prolong * d1 * index, pt_end[1] - deathray_prolong * d2 * index)
+            hal_draw_line(p1, p2,(255, 255, 255))
+    if dead_counter > max_count:  # all lines out of the screen?
+        revive_player()
+        dead_counter = calc_max_exploding_line_steps()
+```
+
+
+```python
+def paint_player():
+    if is_dead:
+        death_anim()
+    else:
+        pos = player_coords[current_player]
+        player = [vector_add(pos, (-player_size, 0)), vector_add(pos, (0, player_size)),
+                  vector_add(pos, (player_size, 0)), vector_add(pos, (0, -player_size))]
+        draw_list(player, color[RED], True)
+        if X_SCALE > 1.0:
+            hal_draw_rect(vector_add(pos, (-1, -1)), vector_add(pos, (1, 1)), color[WHITE])
+        else:
+            hal_draw_rect(pos, vector_add(pos, (1, 1)), color[WHITE])  # add single pixel (pygame draws a 3x3 rect on w=0)
+```
+
+
+```python
+def revive_player():
+    global dead_count_dir, player_coords, players_path, player_lives, current_player, game_mode
+    if player_lives[current_player] > 0:
+        player_lives[current_player] -= 1
+        reset_player_pos()
+        dead_count_dir = -1
+```
+
+
+```python
+def reset_player_pos():
+    global players_path
+    if len(players_path) > 0:
+        player_coords[current_player] = players_path[0]
+        players_path = list()
+        move_mode[0] = MM_GRID
+        fuse[3] = False
+```
+
+
+```python
+def generate_lines(center, width):
+    retval = []
+    for x in range(0, width):
+        retval.append((vector_add(center, (x, -width)), vector_add(center, (-x, width))))
+    for y in range(-width, width, 1):
+        retval.append((vector_add(center, (width, y)), vector_add(center, (-width, -y))))
+    for x in range(width, 0, -1):
+        retval.append((vector_add(center, (x, width)), vector_add(center, (-x, -width))))
+    random.shuffle(retval)
+    return retval
+```
+
+```python
+def kill_player():
+    global is_dead, dead_count_dir
+    if not god_mode:
+        is_dead = True
+        dead_count_dir = 1
+```
+
+```python
+def move_fuse():
+[...]
+                kill_player()
+```
+
+```python
+def handle_movement():
+    global path_mode, is_dead, dead_counter, dead_count_dir
+    if is_dead:
+        dead_counter += dead_count_dir * SKIP_TICKS
+        if dead_counter <= 0:
+            dead_count_dir = 0
+            is_dead = False
+    else:
+        movement = [0, 0]
+        if fire_fast and path_mode == MM_SPEED_SLOW:
+            path_mode = MM_SPEED_FAST
+        if left:
+            movement[0] -= 1
+        if right:
+            movement[0] += 1
+        if up:
+            movement[1] -= 1
+        if down:
+            movement[1] += 1
+        if player_lives[current_player] > 0:
+            candidate = move_player(movement)
+            if move_mode[0] == MM_VERTICAL or move_mode[0] == MM_HORIZONTAL:
+                if candidate == player_coords[current_player] and not half_frame_rate:
+                    move_fuse()
+            player_coords[current_player] = candidate
+```
 
 
 
