@@ -245,24 +245,23 @@ def death_anim():
 ```python
 def kill_player(qix_kill):
     global is_dead, dead_count_dir, killed_by_qix, dead_bubbles
-    if not god_mode:
-        is_dead = True
-        dead_count_dir = 1
-        killed_by_qix = qix_kill
-        if killed_by_qix:
-            dead_bubbles = []
-            index = 0
-            if point_of_death == player_coords[current_player]:
-                lines = generate_lines(player_coords[current_player], bubble_radius[1])
-                dead_bubbles.append((player_coords[current_player], bubble_radius[1], 1, lines))
-                dead_bubbles.append((player_coords[current_player], bubble_radius[0], 1, lines))
-                index += 1
-            for bubble in range(index, 3):
-                center = vector_add(get_random_vector(dead_range), point_of_death)
-                center = [int(center[0]), int(center[1])]
-                lines = generate_lines(center, bubble_radius[1])
-                dead_bubbles.append((center, bubble_radius[1], 1, lines))
-                dead_bubbles.append((center, bubble_radius[0], 1, lines))
+    is_dead = True
+    dead_count_dir = 1
+    killed_by_qix = qix_kill
+    if killed_by_qix:
+        dead_bubbles = []
+        index = 0
+        if point_of_death == player_coords[current_player]:
+            lines = generate_lines(player_coords[current_player], bubble_radius[1])
+            dead_bubbles.append((player_coords[current_player], bubble_radius[1], 1, lines))
+            dead_bubbles.append((player_coords[current_player], bubble_radius[0], 1, lines))
+            index += 1
+        for bubble in range(index, 3):
+            center = vector_add(get_random_vector(dead_range), point_of_death)
+            center = [int(center[0]), int(center[1])]
+            lines = generate_lines(center, bubble_radius[1])
+            dead_bubbles.append((center, bubble_radius[1], 1, lines))
+            dead_bubbles.append((center, bubble_radius[0], 1, lines))
 ```
 
 ```python
