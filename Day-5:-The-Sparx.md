@@ -149,7 +149,7 @@ def move_sparx():
     for sparc in all_sparx:  # handle sparx movement
         if sparc[4]:  # supersparc has found players path before so it follows it
             sparc[0:2] = calc_vertex_from_1d_path(players_path, sparc[0:2], abs(sparc[2]), close=False)
-            if sparc[0:2] == player_coords[current_player]:  # supersparx catched player!
+            if sparc[0:2] == player_coords[current_player]:  # supersparx catches player!
                 kill_player()
                 sparc[0:2] = players_path[0]  # for debug mode reset to path start
         else:
