@@ -233,9 +233,8 @@ def generate_lines(center, width):
 ```python
 def kill_player():
     global is_dead, dead_count_dir
-    if not god_mode:
-        is_dead = True
-        dead_count_dir = 1
+    is_dead = True
+    dead_count_dir = 1
 ```
 
 ```python
