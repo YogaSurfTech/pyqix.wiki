@@ -46,7 +46,7 @@ def init():
     player_coords = [player_start, player_start]
 ```
 ## move player on playfield
-[(Diff view)](/YogaSurfTech/pyqix/commit/66dafc4d59d0cfd86c9e72233695c862152f3642)
+[(Diff view)](/YogaSurfTech/pyqix/commit/66662b3f8189be08b76d8544b458008d96a7737c)
 ```python
 import math
 import itertools
@@ -398,7 +398,7 @@ At last we update the printed message to give users an instruction how to move t
 ```
 
 ## move player roaming 2 move modes
-[(Diff view)](/YogaSurfTech/pyqix/commit/3886c332039540b03301ff275c38101b3ee222ff)
+[(Diff view)](/YogaSurfTech/pyqix/commit/b8dc71332c107fca1292e4094d4426d3e3b2d4b1)
 ```python
 MM_GRID = "grid"         # MoveModes
 MM_SPEED_FAST = "fast"
@@ -535,8 +535,8 @@ if __name__ == '__main__':
     print("<ALT> is SLOW button")
     [...]
 ```
-# splitting playfield after roaming
-[(Diff view)](/YogaSurfTech/pyqix/commit/4171152e802207422399bea8f83dfb460b8ee5a8)
+## splitting playfield after roaming
+[(Diff view)](/YogaSurfTech/pyqix/commit/1573bc73a8fd3301e5af985341d5d794cd9ce9b2)
 ```python
 old_polys = [[], []]
 old_poly_colors = [[], []]
