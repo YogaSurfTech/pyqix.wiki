@@ -1,5 +1,5 @@
 ## implementing game over and restart of game
-[(Diff view)](/YogaSurfTech/pyqix/commit/9dbdabbb4a76c7e16472b92f07cd02ab483e6fd2)
+[(Diff view)](/YogaSurfTech/pyqix/commit/98cff1674239ca0bb21442cc8ece52b142480be5)
 
 ```python
 GM_GAME = "game"
@@ -158,7 +158,7 @@ if __name__ == '__main__':
 
 
 ## implementing credits
-[(Diff view)](/YogaSurfTech/pyqix/commit/c3d1e47269172e3920c37ebf336f6ca334537866)
+[(Diff view)](/YogaSurfTech/pyqix/commit/2909971aa705349127259ef4afb8ab3ed7d1abe4)
 
 ```python
 credit = 0
@@ -210,7 +210,7 @@ if __name__ == '__main__':
 ```
 
 ## implementing display of highscore table
-[(Diff view)](/YogaSurfTech/pyqix/commit/de504b9834076328ffeb07282e53012a0f193b86)
+[(Diff view)](/YogaSurfTech/pyqix/commit/d35bc917eae888de934b39dcdde4716bc6742a9c)
 ```python
 GM_HIGHSCORE = "highscore"
 ```
@@ -258,7 +258,7 @@ def paint_game():
 ```
 
 ## implementing highscore entryscreen and load/initialize and save highscore table via json
-[(Diff view)](/YogaSurfTech/pyqix/commit/1ffc5747f7e004d0ad6bd2109273c63163ad4448)
+[(Diff view)](/YogaSurfTech/pyqix/commit/76a79ae3e2bdb0cb1bc64bcf0a00e9e7db9900db)
 ```python
 import json
 [...]
@@ -385,20 +385,6 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
             handle_movement()
             trigger_up = trigger_down = trigger_fast = False
     [...]
-```
-
-```python
-```
-
-
-```python
-```
-
-```python
-```
-
-
-```python
 ```
 
 ## End result day 7
