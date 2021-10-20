@@ -1,6 +1,6 @@
 ## create, init and paint playfield
 The first commit is simple: we want to draw a rectangle on our screen. Unfortunately we need to make it a little bit more complicated (what we do now we save later :) )
-[(Diff view)](/YogaSurfTech/pyqix/commit/dda763b1e5f1fdf2e8244217b10f540c1926411c).
+[(Diff view)](/YogaSurfTech/pyqix/commit/64a5ab55205a4613bca2c8fcd35e1770dc209391).
 
 Qix does not have many colors, so we will define constants to make our code more readable. Every constant is an index into our list of colors:
 ```python
@@ -68,7 +68,7 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
 ```
 ## load fonts and live icons and print score, lives and claim
 We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame
-[(Diff view)](/YogaSurfTech/pyqix/commit/4dc17b3a362737be0257f8bbb1f1398fe7f30171).
+[(Diff view)](/YogaSurfTech/pyqix/commit/83eeea8647f5b180855d219b46bbf4fba9e2db81).
 
 We first define some more constants to keep our code readable. The first 4 constants are used by `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need a second color, so we add `YELLOW` as a new index:
 ```python
@@ -168,5 +168,6 @@ def init():
     [...]
 ```
 ## Endresult Day 2:
-[See complete file  here](/YogaSurfTech/pyqix/blob/4dc17b3a362737be0257f8bbb1f1398fe7f30171/pyqix.py)
+[See complete file  here](/YogaSurfTech/pyqix/blob/83eeea8647f5b180855d219b46bbf4fba9e2db81/pyqix.py)
 So we have now set our stage. Everything is in place to start with the first interactive part: The player itself. 
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_02.png?raw=true"/>
