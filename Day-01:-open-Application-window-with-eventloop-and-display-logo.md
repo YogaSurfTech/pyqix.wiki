@@ -12,7 +12,7 @@ if __name__ == '__main__':
 ```
 
 ## init pygame and window surface
-We continue then with adding to our small script the pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. Important here is that we initiate _once _the pygame system (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT event to end the application [(Diff view)](/YogaSurfTech/pyqix/commit/cae140f5b0b02a98bc20bc81e1b306b010ea6df2).
+We continue then with adding to our small script the pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. Important here is that we initiate _once _the pygame system (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT event to end the application [(Diff view)](/YogaSurfTech/pyqix/commit/144cf6da42b015d3e194b911d1a334b45b8bb42e).
 ```python
 import pygame
 from pygame.locals import *
@@ -45,7 +45,7 @@ if __name__ == '__main__':
 ```
 
 ## loading logo scaling game screen to window blitting it onto surface
-We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window [(Diff view)](/YogaSurfTech/pyqix/commit/dcd0c5ab02e0d58429b6c984503377c729c3c567).
+We are using two different dimensions in our game: the size of our application window and the size of our game-screen. We will scale our gamescreen after every paint to fit into our application window [(Diff view)](/YogaSurfTech/pyqix/commit/3f9c10caaa6d8016c3a6e2413a9c20949d2d317a).
 
 We need another build-in python module for creating file paths and do not have to struggle with "/" or "\\". This very common module is called `os`
 ```python
@@ -120,7 +120,7 @@ Last step is the modification of the gameloop to call `paint_game()` and display
 ## implementing fixed timeloop
 The gameloop is the heart of our game and it is important to get it right. Otherwise your game may run too slow or too fast on different HW. The best and most comprehensive explanation is found here: https://dewitters.com/dewitters-gameloop/ .
 We want to make sure our game runs with 60 FPS and the gameloop (tomorrow) will be called 60 times per second while we paint as much frames as we can.
-So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time [(Diff view)](/YogaSurfTech/pyqix/commit/b6c7d669f63b402b4ec4bce89df6d8f183af94aa).
+So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time [(Diff view)](/YogaSurfTech/pyqix/commit/5eee189bfa6fb3bab20f658c1bf3e6e3b9087b27).
 ```python
 TPS = 60  # number of game updates per second
 SKIP_TICKS = 1000 / TPS  # ms to start skipping frames
@@ -156,3 +156,4 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
 ```
 # End result day 1:
 [See complete file here](/YogaSurfTech/pyqix/blob/b6c7d669f63b402b4ec4bce89df6d8f183af94aa/pyqix.py). We have our pygame window open can load graphics and show them on the screen.
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_01.png?raw=true"/>
