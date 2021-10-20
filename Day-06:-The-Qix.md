@@ -1,5 +1,5 @@
 ## qix movement and killing player
-[(Diff view)](/YogaSurfTech/pyqix/commit/c31186f49bbde3967d82e6fd22f05fea0fd8241c)
+[(Diff view)](/YogaSurfTech/pyqix/commit/3045b871f025ef0b189bd63330a8ae20aca072c4)
 ```python
 qix_coords = [[[], []], [[], []]]  # x/y, x/y coordinates  of qix lines for each player
 max_qix = [1, 1]  # number of qixes (in later levels are 2 if you manage to split them you win the level)
@@ -193,7 +193,7 @@ def init_qix(index_player=-1, remote_control=None):
 ```
 
 ## adding death bubble anim to qix death
-[(Diff view)](/YogaSurfTech/pyqix/commit/61f79f1edd6242c0d054076eeefec779e76762d2)
+[(Diff view)](/YogaSurfTech/pyqix/commit/c9a138a079b7ea49242bafc57719f4803082fe9c)
 ```python
 point_of_death = (0, 0)
 +killed_by_qix = False
