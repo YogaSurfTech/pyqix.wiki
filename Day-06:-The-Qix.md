@@ -290,3 +290,5 @@ def move_player(movement):
     [...]
     kill_player(False)
 ```
+## End result day 6
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_06.png?raw=true"/>
