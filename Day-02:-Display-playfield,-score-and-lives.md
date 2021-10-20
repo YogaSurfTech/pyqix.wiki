@@ -70,7 +70,7 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
 We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame
 [(Diff view)](/YogaSurfTech/pyqix/commit/83eeea8647f5b180855d219b46bbf4fba9e2db81).
 
-We first define some more constants to keep our code readable. The first 4 constants are used by `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need a second color, so we add `YELLOW` as a new index:
+We first (re)define some more constants to keep our code readable. The first 4 constants are used by `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need more color, so we add `YELLOW` as a new index:
 ```python
 BLACK = FONT_NORMAL = 0
 WHITE = CENTER_X = FONT_LARGE = 1
@@ -78,11 +78,11 @@ DARKGREY = CENTER_Y = FONT_SCORE = 2
 YELLOW = CENTER = 3
 MIDRED = NO_BLIT = 4
 ```
-Here is our global list of fonts:
+Here we define a global variable containing the list of fonts:
 ```python
 fonts = None
 ```
-We need two graphics for displaying the number of lives. Also we need a variable for current player, max number of players and for each player its number of lives, and points. Last but not least we add 3 more variables, for initial number of lives, where to blit the live-icons and at last a super simple example of a list-comprehension (again, if you want to understand this further, look at [Excerpt 2](/YogaSurfTech/pyqix/wiki/Excerpt-2:-What-are-lists-in-Python%3F)).
+We need two graphics for displaying the number of lives: an white and a dark red stylized styx icon. Also we need a variable for current player, max number of players in a game and for each player its number of lives, and score. Last but not least we add 3 more variables, for initial number of lives, where to blit the live-icons and at last a super simple example of a list-comprehension filling our high score table with 30 identical entries (again, if you want to understand this further, look at [Excerpt 2](/YogaSurfTech/pyqix/wiki/Excerpt-2:-What-are-lists-in-Python%3F)).
 ```python
 active_live = None
 inactive_live = None
@@ -92,16 +92,17 @@ max_player = 1
 # ------- per player --------
 [...]
 player_lives = [0, 0]  # num lives of both players
-points = [0, 0]
+scores = [0, 0]
 # ---------------------
 start_player_lives = 3
 live_coord = (234, 14)
 highscore = [(30000, "QIX") for i in range(10)]
 ```
 Here is our central method of printing text. It is again a wrapper around pygame´s font method, but with some small, nice details:
-* we return the final dimensions of the printed text (width and height)
+* we return the final dimensions of the printed text (width and height). This is later needed to align the text correctly
 * we can center the text horizontal or vertically (or both)
-* we are first creating a temporary surface with the text and the blit this surface to the "game screen"
+* we are first creating a temporary surface with the text and then blit this surface to the "game screen"
+* we can use different fonts(according to our constants above they are called `FONT_NORMAL`, `FONT_LARGE` and `FONT_SCORE`) and different colors (where defaults are a nice yellow and FONT_NORMAL as these are mostly used in the final game)
 ```python
 def print_at(str_text, coords, txt_color=color[YELLOW], center_flags=0, anti_aliasing=1, use_font=FONT_NORMAL):
     if center_flags & 0x04 == 0:
@@ -120,7 +121,9 @@ def print_at(str_text, coords, txt_color=color[YELLOW], center_flags=0, anti_ali
     hal_blt(text, text_pos)
     return text_pos[2:]
 ```
-In `paint_score` you see the print_at method in action: as the score is aligned to the right side, we need to calculate the coordinates according to the width of the score in this way we need to use the above mentioned `NO_BLIT`-constant.
+In `paint_score` you see the print_at method in action: 
+* first, we paint the highscore nicely centered on screen with the help of the `CENTER_X` constant 
+* second  we align the score to the right side, so we need to calculate the coordinates in relation to the width of the score. We make use of the above mentioned `NO_BLIT`-constant and after calculating the `coords`, printing the text in the score font.
 ```python
 def paint_score():
     print_at("%d  %s" % (highscore[0][0], highscore[0][1]), (0, 13),
@@ -130,7 +133,7 @@ def paint_score():
         coords = (232 - dim[0] / X_SCALE, 16 + score * 11)
         print_at(str(points[score]), coords, color[WHITE], use_font=FONT_SCORE)
 ```
-Another usecase of the print_at method to show the claimed area in a centered way by using `CENTER_X`. here we also display the live-icons. Qix shows you all lives as dark red, and highlights the current one as white:
+Later there are different displays depending, if you started the game or not, Only on a started game the lives and claimed ratio is displayed. So we will create a second paint method. Here we are again using the `CENTER_X` feature to center the claimed and percentage text. Here we also display the live-icons. Qix shows you all lives as dark red, and highlights the current one as white:
 ```python
 def paint_claimed_and_lives():
     print_at("CLAIMED", (0, 11), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
@@ -144,7 +147,8 @@ def paint_claimed_and_lives():
             else:
                 hal_blt(inactive_live, start_coord)
 ```
-We just call our two new methods in `paint_game()`
+Now having all new functions in place we just need to "wire" them:
+We just call our two new functions in `paint_game()`
 ```python
 def paint_game():
     [...]
