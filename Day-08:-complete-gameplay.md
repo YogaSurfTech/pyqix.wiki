@@ -476,3 +476,5 @@ reset(num_player):
 
 ```python
 ```
+## End result day 8
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_08.png?raw=true"/>
