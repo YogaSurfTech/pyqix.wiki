@@ -309,3 +309,5 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
                 one_sec_tick = get_time() + 1000
     [...]
 ```
+## End result day 5
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_05.png?raw=true"/>
