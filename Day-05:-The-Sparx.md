@@ -1,5 +1,5 @@
 ## adding sparx: initialization, load and paint
-[(Diff view)](/YogaSurfTech/pyqix/commit/18fd0cc9212329e051b831ed297a41e74df45293)
+[(Diff view)](/YogaSurfTech/pyqix/commit/7c491ed9248e8a9412205be1b0696f039ad3bab3)
 ```python
 all_sparx = []  # sparx:x, y, speed, supersparx(=1, normal sparx = 0), IsIOnPlayerPath, PointToStopFlip, PolyToWanderFlip
 sprt_sparx = []
@@ -57,7 +57,7 @@ def init():
 ```
 
 ## move sparx
-[(Diff view)](/YogaSurfTech/pyqix/commit/eecc5c0e713e4f570e1dd647a1d2b78f09f47b66)
+[(Diff view)](/YogaSurfTech/pyqix/commit/196c64b61ad51d99832f56987f2f0ae148d164ba)
 ```python
 def cut_path(arg_poly, arg_start, arg_end, direction=1):
     """returns shortest path from start to end laying on arg poly
@@ -122,6 +122,7 @@ def move_player(movement):
 move_sparx()
 ```
 ## implement super sparx (following player on roaming lines)
+[(Diff view)](/YogaSurfTech/pyqix/commit/6cdac8fb0a826d2d108d3577c496075c31d9559d)
 ```python
 sprt_supersparx = []
 [...]
@@ -241,7 +242,7 @@ def init():
 ```
 
 ## spawning of more sparx after 37 sec.
-[(Diff view)](/YogaSurfTech/pyqix/commit/818d1552e09a802b340f04b077ac9dd57d9446b2)
+[(Diff view)](/YogaSurfTech/pyqix/commit/b9225f976a3fa0e6587c343e0c23f584b402f47d)
 ```python
 sparx_respawn = 0  # counts up 37 seconds until next pair of spark is respawned
 sparx_super_spawn = 1  # number of sparx spawned until they mutate to supersparx
