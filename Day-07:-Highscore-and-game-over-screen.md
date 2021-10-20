@@ -401,3 +401,5 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
 ```python
 ```
 
+## End result day 7
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_07.png?raw=true"/>
