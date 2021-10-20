@@ -1,5 +1,5 @@
-# initialize and paint player
-[(Diff view)](/YogaSurfTech/pyqix/commit/4396bb67742145f44c71927bd50bbc6a0f4fc21c)
+## initialize and paint player
+[(Diff view)](/YogaSurfTech/pyqix/commit/5d77609eed255482d5c2a8e1368e3928a7e06c59)
 ```python
 RED = 6
 [...]
@@ -45,8 +45,8 @@ def init():
     player_lives = [start_player_lives, start_player_lives]
     player_coords = [player_start, player_start]
 ```
-# move player on playfield
-[(Diff view)](/YogaSurfTech/pyqix/commit/233f5543ae36cb1f50862997be8f4203047b925f)
+## move player on playfield
+[(Diff view)](/YogaSurfTech/pyqix/commit/66dafc4d59d0cfd86c9e72233695c862152f3642)
 ```python
 import math
 import itertools
@@ -397,8 +397,8 @@ At last we update the printed message to give users an instruction how to move t
     print("Cursor keys are Joystick")
 ```
 
-# move player roaming 2 move modes
-[(Diff view)](/YogaSurfTech/pyqix/commit/2af5f23b534b84f6fbf80c158e7cac3306e48c47)
+## move player roaming 2 move modes
+[(Diff view)](/YogaSurfTech/pyqix/commit/3886c332039540b03301ff275c38101b3ee222ff)
 ```python
 MM_GRID = "grid"         # MoveModes
 MM_SPEED_FAST = "fast"
@@ -687,4 +687,5 @@ def handle_movement():
 ```
 
 # Endresult Day 3:
-[See complete file here](YogaSurfTech/pyqix/blob/716b9bb798a03f4c9f515e703bc116d6174880d2/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
+[See complete file here](YogaSurfTech/pyqix/blob/3886c332039540b03301ff275c38101b3ee222ff/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_03.png?raw=true"/>
