@@ -1,5 +1,5 @@
 ## enable two player mode
-[(Diff view)](/YogaSurfTech/pyqix/commit/ec740201c705ab710c441569b48a327ac4b92dcd)
+[(Diff view)](/YogaSurfTech/pyqix/commit/ef14f204e168f1b3f2cd0dc0c1a2c28a718e6c82)
 ```python
 def revive_player():
     global dead_count_dir, player_coords, players_path, player_lives, current_player
@@ -43,7 +43,7 @@ def release_key(key):
 
 
 ## enable level progression
-[(Diff view)](/YogaSurfTech/pyqix/commit/a309c6e84dd8cdfb832fd4c8bc08b65a57f31da5)
+[(Diff view)](/YogaSurfTech/pyqix/commit/f5fe616d034a54d5ff8bd739da3e090927a799ce)
 ```python
 GM_LEVEL_ADVANCE = "advance"
 [...]
@@ -150,7 +150,7 @@ def reset(num_player):
 ```
 
 ## adding sound
-[(Diff view)](/YogaSurfTech/pyqix/commit/df66894c2545a14b5edbeb2c24a1c6d548ca7dc6)
+[(Diff view)](/YogaSurfTech/pyqix/commit/7c1ff22b1832c0238e0e8bb91d0b7c4b07bbdd87)
 
 ```python
 sfx_samples = {}
@@ -248,7 +248,7 @@ def play_sound(sfx_name, repeat=-1):
 ```
 
 ## implementing slow poly filler
-[(Diff view)](/YogaSurfTech/pyqix/commit/e16a73fa71958b85c132b63868ecd85368513071)
+[(Diff view)](/YogaSurfTech/pyqix/commit/cc9b12757ddbfb1e9d31b77a01ae086420809b10)
 ```python
 GM_FILL = "fill_poly"
 [...]
