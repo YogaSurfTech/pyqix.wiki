@@ -1,5 +1,5 @@
 ## adding fuse: initialization, paint and move
-([Diff view](/YogaSurfTech/pyqix/commit/1b7602df7fd17f7c60a61b090d34a52547d4ec8f))
+([Diff view](/YogaSurfTech/pyqix/commit/f33637ccb11a46668550c5959fd1f105c7d37c65))
 ```python
 import random
 [...]
@@ -129,7 +129,7 @@ fuse = [0, 0, 0, False] # fuse hunts player, if he draws a line and stops[x,y,sl
 ```
 
 ## death anim and live counting
-[(Diff view)](/YogaSurfTech/pyqix/commit/94f3fb330fe2e34fa86ff4aabbbf148cdfb02161)
+[(Diff view)](/YogaSurfTech/pyqix/commit/6f3a1a29b417d2c92dd708dec3d26c206c6de169)
 ```python
 pressed_keys = []  # sequence of pressed keys and current state
 dead_counter = 0
