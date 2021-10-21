@@ -731,5 +731,5 @@ def handle_movement():
 ```
 
 # Endresult Day 3:
-[See complete file here](YogaSurfTech/pyqix/blob/3886c332039540b03301ff275c38101b3ee222ff/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
+[See complete file here](YogaSurfTech/pyqix/blob/043241811a8456ac45bfcfc9826bd2b962d3692e/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_03.png?raw=true"/>
