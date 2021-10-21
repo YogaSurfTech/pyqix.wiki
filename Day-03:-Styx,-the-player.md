@@ -421,7 +421,13 @@ At last we update the printed message to give users an instruction how to move t
 ```
 Now you should be able to move the Styx around the (still) rectangular playfield. Note that if you change the window or game resolution, the time to cross a side of the playfield stays always the same, this is important as the game should always guarantee the same timing.
 ## move player roaming 2 move modes
-[(Diff view)](/YogaSurfTech/pyqix/commit/b8dc71332c107fca1292e4094d4426d3e3b2d4b1)
+For creating the roaming mode we need to setup a state model to keep track of the current state of the Styx. Then we will add the remaining color constants, as we will use most of them now anyway. After this we add the three new global variables: 
+* `players_path` keeping the coordinates of the roaming path
+* `half_frame_rate` for allowing the Styx to move only every second frame for slow speed
+* `move_mode` keeping track if Styx is located on grid (playfield), or horizontal or vertical roaming
+* boolean flags for fast and slow keys
+
+[(Diff view)](/YogaSurfTech/pyqix/commit/f6e891ec1f94d9742170fba518676a4c7748dd1d)
 ```python
 MM_GRID = "grid"         # MoveModes
 MM_SPEED_FAST = "fast"
@@ -436,32 +442,40 @@ GREEN = 8
 DARKRED = 9
 CYAN = 10
 [...]
-path_mode = None
 players_path = []  # the path the player will draw on screen
 [...]
 move_mode = [] # holds state and sub_state(for movement) of the general game
 [...]
 fire_slow = fire_fast = up = down = left = right = False
 ```
-
+The paint function is easy as we have setup the infrastructure already in previous commits. We just need to select the color according the slow or fast move mode:
 ```python
 def paint_playerpath():
     idx = DARKRED  # paint playerpath
-    if path_mode == MM_SPEED_FAST:
+    if move_mode[1] == MM_SPEED_FAST:
         idx = CYAN
     draw_list(players_path, color[idx], False)
 ```
-
+Then we need to add the call to our `paint_game()`-function:
 ```python
 def paint_game():
     [...]
     paint_playerpath()
     paint_player()
 ```
+The biggest change are in the `move_player()`-function. Please examine the diff-view as we modified greater parts of the function. We start to add a `global` section to modify the variables and then checking for odd framecounter _and_ SLOW motion so we exit early and implement a working half speed move. After this we check if the player still is located on the playfield ("GRID") and search via  `find_intersect_index()`-function for the occupied line segment.    
 
+Inside the movement code we now allow the creation of the `players_path`: if the player moves inside the playfield we are setting up `move_mode` and `players_path`
+
+we add a complete new clause if the player is roaming. Here we check for path-path collision (movement is not possible) and path-playfield collision (will be handled in next commit):
 ```python
 def move_player(movement):
-    global move_mode, players_path, path_mode
+    global move_mode, players_path, half_frame_rate
+    half_frame_rate = False
+    [...]
+    if move_mode[0] != MM_GRID and move_mode[1] == MM_SPEED_SLOW and frame_counter % 2 == 1:
+        half_frame_rate = True
+        return player_coords[current_player]  # process slow movement with half of the framerate to avoid floats    [...]
     [...]
     if move_mode[0] == MM_GRID:
         possible_move = find_intersect_index(playfield[current_player], player_coords[current_player])
@@ -559,7 +573,7 @@ if __name__ == '__main__':
     [...]
 ```
 ## splitting playfield after roaming
-[(Diff view)](/YogaSurfTech/pyqix/commit/1573bc73a8fd3301e5af985341d5d794cd9ce9b2)
+[(Diff view)](/YogaSurfTech/pyqix/commit/043241811a8456ac45bfcfc9826bd2b962d3692e)
 ```python
 old_polys = [[], []]
 old_poly_colors = [[], []]
