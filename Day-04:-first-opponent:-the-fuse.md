@@ -223,21 +223,20 @@ def reset_player_pos():
         move_mode[0] = MM_GRID
         fuse[3] = False
 ```
-
+Here we kill the player.. it is simple as that. We just set the `is_dead` to `True` and  the `dead_count_dir` to one for a dying animation 
 ```python
 def kill_player():
     global is_dead, dead_count_dir
     is_dead = True
     dead_count_dir = 1
 ```
-Here we kill the player.. it is simple as that. 
-
+In our previous commit we just reset the fuse position to the start of the players_path, if the fuse reached the Styx. Now we can kill our player:
 ```python
 def move_fuse():
 [...]
                 kill_player()
 ```
-
+In handle movement we update `dead_counter` and check if it returned to below zero (which means the kill_anim played forward and backward) and then set `is_dead` to false again.
 ```python
 def handle_movement():
     global path_mode, is_dead, dead_counter, dead_count_dir
@@ -265,7 +264,6 @@ def handle_movement():
                     move_fuse()
             player_coords[current_player] = candidate
 ```
-
-
+[See complete file here](YogaSurfTech/pyqix/blob/c4851052f3d0003c50635089f23b01dfd50715a1/pyqix.py). Now we have our first opponent hunting the Styx. The game cannot restart  so after losing 3 lives it just freezes and you need to complete restart the program, but before changing this we want to add more opponents. Tomorrow we will add the Sparx!
 ## End result day 4
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_04.png?raw=true"/>
