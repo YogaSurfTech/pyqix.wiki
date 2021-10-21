@@ -1,5 +1,6 @@
 ## adding fuse: initialization, paint and move
-([Diff view](/YogaSurfTech/pyqix/commit/f33637ccb11a46668550c5959fd1f105c7d37c65))
+([Diff view](/YogaSurfTech/pyqix/commit/651905a7fd991b5a722b11ea2a1791c60c03d5e0))
+After yesterdays marathon of functions we have today something much more simple: We will implement the fuse, which will start following the Styx on  `players_path`, if he stops for 1 second. the fuse is a random sprite of 8 different pictures which are added in this commit. For displaying the images randomly we first need to import the module `random` Accoding to our plan from yesterday, we now define the global variables we need: first the `fuse_sleep` is just a constant for the 1 sec delay, `fuse` is a list of variables we need to maintain the state and `sprt_fuse` are the images we load from disk and use for displaying:
 ```python
 import random
 [...]
@@ -8,7 +9,7 @@ fuse = [0, 0, 0, False]  # fuse hunts player, if he draws a line and stops[x,y,s
 sprt_fuse = []  # the array of the fuse sprites
 [...]
 ```
-
+Here we have a nice function we will later use as well which deals with a path of a polygon as if it is a 1-dimensional line. It makes moving an object according to a path very easy: 
 ```python
 def calc_vertex_from_1d_path(poly_path, start_vertex, offset, close=True):
     """returns the dot according to (circular) 1d path + offset
@@ -54,7 +55,7 @@ def calc_vertex_from_1d_path(poly_path, start_vertex, offset, close=True):
                 offset = 0              # exit while loop
     return retval
 ```
-
+we are now modifying the `paint_playerpath()`-function to display the "burned" part where the fuse already moved. For this we use the `find_intersect_index()`-function with the position of the fuse(note the list splicing to isolate the coordinates) and draw then the different areas with different colors(the burned part is always colored darkgrey). And then we use a new function to paint the fuse image itself:
 ```python
 def paint_playerpath():
 [...]
@@ -71,22 +72,23 @@ def paint_playerpath():
     if fuse[3]:  # paint fuse
         show_sprite(sprt_fuse, fuse[:2])
 ```
-
+Here is the new function `show_sprite()` which displays a random image from a given list of images
 ```python
 def show_sprite(img_stack, position):
     index = int(random.random() * len(img_stack))
     pos = (position[0] - img_stack[index].get_width() / 2 / X_SCALE,
            position[1] - img_stack[index].get_height() / 2 / Y_SCALE)
     hal_blt(img_stack[index], pos)
-
-
+```
+The movement is simple: if you 
+```python
 def move_fuse():
     if move_mode[0] != MM_GRID:  # handle fuse movement
         if fuse[2] > fuse_sleep:  # TODO: add up time player is waiting on path
             fuse[3] = True
             fuse[0:2] = calc_vertex_from_1d_path(players_path, fuse[0:2], 1, close=False)
-            if vector_equal(fuse[0:2], player_coords[current_player]):  # fuse catches player!
-                 fuse[0:2] = players_path[0]
+            if vector_equal(fuse[0:2], player_coords[current_player]):  # DONE: fuse catches player!
+                fuse[0:2] = players_path[0]
         else:
             fuse[2] += SKIP_TICKS
 
@@ -129,7 +131,7 @@ fuse = [0, 0, 0, False] # fuse hunts player, if he draws a line and stops[x,y,sl
 ```
 
 ## death anim and live counting
-[(Diff view)](/YogaSurfTech/pyqix/commit/6f3a1a29b417d2c92dd708dec3d26c206c6de169)
+[(Diff view)](/YogaSurfTech/pyqix/commit/c4851052f3d0003c50635089f23b01dfd50715a1)
 ```python
 pressed_keys = []  # sequence of pressed keys and current state
 dead_counter = 0
