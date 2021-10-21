@@ -1,5 +1,12 @@
 ## initialize and paint player
 [(Diff view)](/YogaSurfTech/pyqix/commit/5d77609eed255482d5c2a8e1368e3928a7e06c59)
+Today we will add a very big chunk of code because the player movement will aly the foundation for the opponents as well. All Items follow a similar pattern:
+1. Define the variables in our global section you need
+1. paint the object you are implementing in our `paint_game()`-function
+1. define the movement (or behaviour)
+1. initializes the variables in our `init()`-function
+
+That said, we start with the definition of a new color-constant for the red color, then a variable to hold our players position (as we have two players this is a list of two lists where each inner list contains an X- and an Y-coordinate). We add the player´s size and the starting position (on the center of the lower side):
 ```python
 RED = 6
 [...]
@@ -8,20 +15,23 @@ player_coords = [[], []] # an x/y coordinate
 player_size = 3.0
 player_start = [128, 239]
 ```
+Now we need a new functions to paint rectangles as the center of the Styx is a white pixel or rectangle (depending on the scaling). Note here that pygames rect function expects a format of `x,y,width and height`, while I usually go with `x1,y1,x2,y2`. This is just a matter of personal preference and both forms are equivalent:
 ```python
 def hal_draw_rect(point_1, point_2, arg_color):
     point_1 = (point_1[0] * X_SCALE, point_1[1] * Y_SCALE)
     point_2 = (point_2[0] * X_SCALE, point_2[1] * Y_SCALE)
     pygame.draw.rect(screen, arg_color, (point_1[0], point_1[1], point_2[0] - point_1[0], point_2[1] - point_1[1]))
 ```
+We store our coordinates as lists or tuples of integers. Mathematically these are called *vectors*. Here we define just two small operations on them we will use a lot: Addition and subtraction:
 ```python
 def vector_add(v1, v2):
     return [v1[0] + v2[0], v1[1] + v2[1]]
-```
-```python
+
+
 def vector_sub(v1, v2):
     return [v1[0] - v2[0], v1[1] - v2[1]]
 ```
+With all these functions in place we can now continue our 2nd step, to *paint* the Styx. This is actually pretty easy: we define a list of four coordinates resembling a square rotated by 45 degrees with a white 1-pixel-width center:
 ```python
 def paint_player():
     pos = player_coords[current_player]
@@ -33,11 +43,14 @@ def paint_player():
     else:
         hal_draw_rect(pos, vector_add(pos, (1, 1)), color[WHITE])  # add single pixel (pygame draws a 3x3 rect on w=0)
 ```
+Having the `paint_player()` function finished we are calling it in our `paint_game()` function, to make it visible:
 ```python
 def paint_game():
     [...]
     paint_player()
 ```
+We skip the 3rd step of defining the movement (as this is getting slightly complicated, see next commit) and directly jump to our 4th step of initializing the variables of our 1st step. We initialize livecounter and the starting positions for both players, knowing that we will add a two-player-mode later:
+ 
 ```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords
@@ -45,26 +58,30 @@ def init():
     player_lives = [start_player_lives, start_player_lives]
     player_coords = [player_start, player_start]
 ```
+If you start the game know you can see the Styx on its starting position, but unfortunately nothing is moving, so we should fix this as the next step!
 ## move player on playfield
+To move the player we need some stuff:
+* the build in math-module  to calculate square roots and getting the sign of a number
+* itertools to create later a function to iterate a list pairwise
 [(Diff view)](/YogaSurfTech/pyqix/commit/66662b3f8189be08b76d8544b458008d96a7737c)
 ```python
 import math
 import itertools
 ```
-
+As we want to control the Styx by keys we need to keep the pressed keys in a list called `pressed_keys` and also use booleans for the four directions. We set these booleans to `False`:
 ```python
-player_speed = [0.5, 1]
 pressed_keys = []  # sequence of pressed keys and current state
 [...]
 up = down = left = right = False
 ```
-
+Here we define another vector function which tells us if two vectors are equal:
 ```python
 def vector_equal(v1, v2, epsilon=0.00001):
     delta = (v1[0] - v2[0])**2 + (v1[1] - v2[1])**2
     return delta < epsilon
 ```
-
+here we create a function to traverse a list in pairwise motion, so if we have a list of `(A,B,C,D)` we will get `(A,B), (B,C), (C,D)`.
+We will use this function whenever we iterate over a list of points which form a path. The function `itertools.tee` will return 2 iterators, we will move the second iterator forward by 1 with the `next()`-function and then create wit the `zip()`-function a new list with both elements of the iterators.
 ```python
 def pairwise(iterable):
     """s -> (s0,s1), (s1,s2), (s2, s3), ..."""
@@ -72,7 +89,7 @@ def pairwise(iterable):
     next(b, None)
     return zip(a, b)
 ```
-
+Now we are heading deeper into the geometrical functions we need. I will explain them in deeper detail in the [Excerpt 3: Mathematics of Qix](/YogaSurfTech/pyqix/wiki/Excerpt-3:-Mathematics-of-Qix(and-other-2d-games..)). This one is for calculating the distance of a point to a line(-segment). Remember mathematically lines are endless, but here we are always thinking of limited linesegments which are only existing between the two given points:
 ```python
 def distance_point_line(pt, l1, l2, sqrt=True):
     """returns distance between point and line segment
@@ -110,7 +127,7 @@ def distance_point_line(pt, l1, l2, sqrt=True):
         retval = math.sqrt(retval)
     return retval
 ```
-
+The next function will calculate the point(s) where two line segments are intersecting. This function is important for collision detection:
 ```python
 def intersect_line(p1, p2, p3, p4, strict=False):
     """
@@ -174,7 +191,7 @@ def intersect_line(p1, p2, p3, p4, strict=False):
                 retval = (p3[0] + t2 * d2[0], p3[1] + t2 * d2[1])
     return retval
 ```
-
+The next function will determine of a point is inside or outside of a defined polygon.
 ```python
 def is_inside(polygon, candidate, outside_point=(), strict=True):
     """
@@ -223,7 +240,7 @@ def is_inside(polygon, candidate, outside_point=(), strict=True):
                 intersection_count += 1
     return (intersection_count % 2) == 1
 ```
-
+This function will find the linesegment of a list linesegemnts where a given point is on. This function we need (for example)to find the linesegment the player is currently resting. As this function is called a lot it deals only with  axis aligned linesegments so only strictly horizontal or vertical lines are supported.
 ```python
 def find_intersect_index(arg_poly, point, candidates=None, close=True):
     """
@@ -251,6 +268,7 @@ def find_intersect_index(arg_poly, point, candidates=None, close=True):
             retval.append(index_src)
     return retval
 ```
+This is a helper function to deal with the return of the `intersect_line()`-function
 ```python
 def get_first_collision(collision, ignore_pt=(-1, -1)):
     """examines a collision result and returns either the ignore_pt, if collision only happened in
@@ -268,7 +286,7 @@ def get_first_collision(collision, ignore_pt=(-1, -1)):
                 break
     return candidate
 ```
-
+Here we check if a line intersects with a polygon. It returns the intersection points optionally sorted by distance to `p1`:
 ```python
 def check_line_vs_poly(p1, p2, poly_path, close=True, sort=True):
     """collides a line with a polygon
@@ -294,7 +312,12 @@ def check_line_vs_poly(p1, p2, poly_path, close=True, sort=True):
         retval.sort(key=local_distance)
     return retval
 ```
-
+So where do we need all these functions? In our `move_player()`-function! Here everything comes together. We got an argument `movement` which is a vector to which our Styx wants to travel, however certain conditions can apply:
+* the direction is outside of our playfield (no movement allowed)
+* the direction is into the playfield (no movement allowed for now)
+* direction is according to the linesegment the styx is located on, but it moves beyond the limits of the line-segment (stop at end of linesegment)
+So the first lines check if there is any movement at all, otherwise it returns directly as no change happened. Otherwise it uses the `find_intersect_index()`-function to find the line-segemnt the Styx is located on (`possible_moves`) and creates a copy of the player-coordinates called `candidate` and adds the movement vector to it, so the candidate is pointing now to the new position.
+Now we check if we are moving into the playfield or exceeding the line-segment limits, if so it resets the Players position to the last corner: 
 ```python
 def move_player(movement):
     if [0, 0] == movement:
@@ -327,22 +350,22 @@ def move_player(movement):
                 candidate = get_first_collision(collision, ignore_pt=player_coords[current_player])
     return candidate
 ```
-
+ok after this rather abstract mathematically movement of the Styx, we got to some easier place: the actual definition of the `movement` argument. Depending if the left, right, up or down button is pressed, we add or substract 1 from either the X- or Y-coordinate, then if we still have players live left, we will call `move_player`:
 ```python
 def handle_movement():
     movement = [0, 0]
     if left:
-        movement[0] -= player_speed[1]
+        movement[0] -= 1
     if right:
-        movement[0] += player_speed[1]
+        movement[0] += 1
     if up:
-        movement[1] -= player_speed[1]
+        movement[1] -= 1]
     if down:
-        movement[1] += player_speed[1]
+        movement[1] += 1
     if player_lives[current_player] > 0:
         player_coords[current_player] = move_player(movement)
 ```
-
+How do we know if a key is pressed? We store them in the list of `pressed_keys` and set the boolean flags according to the last keys. The reason for this is that people sometimes press multiple buttons at the same time, so if you press up, then left up may still be pressed but we are more interested in the left as you pressed it later also if you release left, we may to continue to move up again.
 ```python
 def press_key(key):
     global pressed_keys, left, right, up, down
@@ -359,7 +382,7 @@ def press_key(key):
     if key == pygame.K_DOWN and pygame.K_UP not in pressed_keys:
         down = True
 ```
-
+to keep track of the correct content of `pressed_keys`, we remove the released keys here:
 ```python
 def release_key(key):
     global pressed_keys, left, right, up, down
@@ -379,7 +402,7 @@ def release_key(key):
     if key == pygame.K_DOWN and pygame.K_UP not in pressed_keys:
         down = status
 ```
-
+in our gameloop we will now call the eventhanlding functions as soon as pygame is reporting a key-event:
 ```python
 def gameloop(): 
    [...]
@@ -396,7 +419,7 @@ At last we update the printed message to give users an instruction how to move t
     print("The standard MAME keyset is used:")
     print("Cursor keys are Joystick")
 ```
-
+Now you should be able to move the Styx around the (still) rectangular playfield. Note that if you change the window or game resolution, the time to cross a side of the playfield stays always the same, this is important as the game should always guarantee the same timing.
 ## move player roaming 2 move modes
 [(Diff view)](/YogaSurfTech/pyqix/commit/b8dc71332c107fca1292e4094d4426d3e3b2d4b1)
 ```python
