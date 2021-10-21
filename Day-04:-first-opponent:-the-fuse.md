@@ -80,7 +80,7 @@ def show_sprite(img_stack, position):
            position[1] - img_stack[index].get_height() / 2 / Y_SCALE)
     hal_blt(img_stack[index], pos)
 ```
-The movement is simple: if you 
+The movement is simple: check if player is not on GRID, check if fuse needs to sleep for a second (if so add up the counter), otherwise calculate the new position by using the `calc_vertex_from_1d_path()`-function. At the moment we are reseting the fuse to the start if it catches the player:
 ```python
 def move_fuse():
     if move_mode[0] != MM_GRID:  # handle fuse movement
@@ -93,7 +93,7 @@ def move_fuse():
             fuse[2] += SKIP_TICKS
 
 ```
-
+in `move_player()` we need to set the fuse to the start of the players_path when Styx starts to roam and resets it again when to split the polygon.
 ```python
 def move_player(movement):
     global move_mode, players_path, path_mode, half_frame_rate, fuse
@@ -104,7 +104,7 @@ fuse[3] = False
 [...]
 fuse[:2] = players_path[0]
 ```
-
+Now we add the call to `move_fuse()` in our `handle_movement()`-function. Note here how we use the half_frame_rate variable to call move_fuse not on odd frames when player is moving slow as we did not moved the player anyway:
 ```python
 def handle_movement():
 [...]
@@ -115,7 +115,7 @@ def handle_movement():
                 move_fuse()
         player_coords[current_player] = candidate
 ```
-
+As the last step we need to load our images for the fuse and set the fuse variable to proper initial values
 ```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode,\
@@ -129,6 +129,7 @@ def init():
 [...]
 fuse = [0, 0, 0, False] # fuse hunts player, if he draws a line and stops[x,y,sleep_timer,visible]
 ```
+Now if youroam and wait a second you ill see the fuse hunting you, however if it reaches you, it will just restart.
 
 ## death anim and live counting
 [(Diff view)](/YogaSurfTech/pyqix/commit/c4851052f3d0003c50635089f23b01dfd50715a1)
