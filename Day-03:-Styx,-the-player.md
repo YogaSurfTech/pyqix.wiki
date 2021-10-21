@@ -537,14 +537,14 @@ def move_player(movement):
     if not is_inside(playfield[current_player], candidate, strict=False):
         candidate = player_coords[current_player]
 ```
-
+after the complicated `move_player()`-function we now just need to finish the setup by initializing the `move_mode`
 ```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode
     [...]
     move_mode = [MM_GRID, MM_SPEED_SLOW]
 ```
-
+handling pressing the fast and slow-keys:
 ```python
 def press_key(key):
     global pressed_keys, left, right, up, down, fire_slow, fire_fast
@@ -554,7 +554,7 @@ def press_key(key):
     if key == pygame.K_LCTRL:
         fire_fast = True
 ```
-
+handling the release of these keys:
 ```python
 def release_key(key):
     global pressed_keys, left, right, up, down, fire_slow, fire_fast
@@ -564,7 +564,7 @@ def release_key(key):
     if key == pygame.K_LCTRL:
         fire_fast = status
 ```
-
+and update the welcome message to show the keys:
 ```python
 if __name__ == '__main__':
     [...]
@@ -572,6 +572,7 @@ if __name__ == '__main__':
     print("<ALT> is SLOW button")
     [...]
 ```
+Now you can move the Styx in two different modes: on the playfield and free roaming in 2 different speeds, but after roaming, you cannot return to moving along the grid. This is the next and last change for today.
 ## splitting playfield after roaming
 [(Diff view)](/YogaSurfTech/pyqix/commit/043241811a8456ac45bfcfc9826bd2b962d3692e)
 ```python
