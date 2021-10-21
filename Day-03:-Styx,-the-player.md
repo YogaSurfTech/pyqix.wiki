@@ -573,20 +573,23 @@ if __name__ == '__main__':
     [...]
 ```
 Now you can move the Styx in two different modes: on the playfield and free roaming in 2 different speeds, but after roaming, you cannot return to moving along the grid. This is the next and last change for today.
+
 ## splitting playfield after roaming
+The last step for today is detecting and handling, if the player ends roaming mode and update the playfield accordingly. As soon as the Styx collides in roaming mode with the playfield again, the playerspath will be uesd to split the playfield into two polygons. one will be the new playfield and the second will be filled as "claimed"in a color which shows the slow or fast mode.
+So we start to define two lists for keeping the claimed polygons and their color:
 [(Diff view)](/YogaSurfTech/pyqix/commit/043241811a8456ac45bfcfc9826bd2b962d3692e)
 ```python
 old_polys = [[], []]
 old_poly_colors = [[], []]
 ```
-
+Now we need to create some more functions for supporting. First we need a function to draw polygons. Pygame offers this to us so we will use this for the moment(we just transform into our game-resolution as we did this with all other coordinates):
 ```python
 def hal_fill_poly(point_list, arg_color):
     if len(point_list) > 2:
         transformed = [(pnt[0] * X_SCALE, pnt[1] * Y_SCALE) for pnt in point_list]
         pygame.draw.polygon(screen, arg_color, transformed)
 ```
-
+as you can split a polygon on its vertices, you create sometimes duplicate vertexes which create zero-length lines. To avoid dealing with these edgecases we wemove all duplicates:
 ```python
 def remove_double_vertex(polygon):
     """
@@ -604,7 +607,7 @@ def remove_double_vertex(polygon):
         del polygon[index]
     return polygon
 ```
-
+Tis method will later calculate the area covered by a polygon.
 ```python
 def calc_area(polygon):
     retval = 0
@@ -614,7 +617,8 @@ def calc_area(polygon):
         retval += (v1[0] * v2[1] - v1[1] * v2[0])
     return retval / 2.0
 ```
-
+Here is qix heart: the routine to split a polygone by a path. The method is actually simple if you think of it:
+`players_path` collides at exactly 2 points with playfield: the start and the end, so we just need to check on which linesegments these two points lie, the polygon by splicing it at these coordinates and adding `players_path` to make sure we are always having the correct (counterclockwise) sequence we may need to reverse which is done in the middle part of the function. after this we just assemble the new polygons, remove the duplicate vertexes and return the result:
 ```python
 def split_polygon(arg_poly, path):
     """
@@ -660,7 +664,7 @@ def split_polygon(arg_poly, path):
     poly2 = remove_double_vertex(poly2)
     return poly1, poly2
 ```
-
+We are adding the drawing of the `old_polys` into the `paint_playfield()`-function. the `enumerate()` function returns the index and the element of a list. We need to use the index to find the correct color stored in our `old_poly_colors` list. Then we draw a nice white outline around our `old_polys`:
 ```python
 def paint_playfield():
     for idx, iter_poly in enumerate(old_polys[current_player]):
@@ -670,8 +674,10 @@ def paint_playfield():
     [...]
 ```
 
-
-
+Again, the biggest change is done in the `move_player()`-function. We already were detecting the 2nd collision with our playfield and now we add the code to 
+1. split the playfield
+2. check which of the resulting polys should be claimed (for the moment we just take the second)
+3. calculate points, add color clear `players_path` and reset `move_mode`:
 ```python
 def move_player(movement):
     global move_mode, players_path, path_mode
