@@ -132,9 +132,14 @@ fuse = [0, 0, 0, False] # fuse hunts player, if he draws a line and stops[x,y,sl
 Now if youroam and wait a second you ill see the fuse hunting you, however if it reaches you, it will just restart.
 
 ## death anim and live counting
+To make the fuse (and all later following opponents) a real thread the player need to die. We will implement this in this following commit and modify it on later steps. And again we are following our pattern of:
+1. Define the variables in our global section you need
+1. paint the object you are implementing 
+1. define the movement (or behaviour)
+1. initializes the variables in our init()-function
+As you can see, step 1 involves the definition of some variables. `dead_counter` is a counter which counts up to show the killing animation and if you later decrease it it plays backwards for the revive animation. If you count up or down is controlled by the `dead_count_dir` variable which is either 1, or -1. The boolean `is_dead` controls if the player is painted or the killing animation and the last three variables are constants to define the animation:
 [(Diff view)](/YogaSurfTech/pyqix/commit/c4851052f3d0003c50635089f23b01dfd50715a1)
 ```python
-pressed_keys = []  # sequence of pressed keys and current state
 dead_counter = 0
 dead_count_dir = 1  # direction of dead anim
 is_dead = False
@@ -142,7 +147,7 @@ deathray_distance = 4  # distance between diagonal lines
 no_of_deathrays = 8  # number of lines
 deathray_prolong = .5  # how many pixels every line grows after each 
 ```
-
+This method calculates according to the players position the longest path until all lines are out of screen
 ```python
 def calc_max_exploding_line_steps():
     """  Calculates the number of steps for death_anim to play so that all lines left the screen
@@ -157,7 +162,7 @@ def calc_max_exploding_line_steps():
     max_steps += max_steps * float(deathray_prolong) / deathray_distance  # adapt the no of jmps for diagonal line segm
     return SKIP_TICKS * 2.0 * max_steps
 ```
-
+Here  we are drawing the death animation in relation to the `dead_counter` variable and if it hits the previously calculated threshold (`max_count`), we revive the player and flip the direction.
 ```python
 def death_anim():
     """shows the player animation in dependency of dead_counter (rays of diagonal lines)
@@ -182,7 +187,7 @@ def death_anim():
         dead_counter = calc_max_exploding_line_steps()
 ```
 
-
+Here we are painting the player or if he is dead we call the above defined function `death_anim`
 ```python
 def paint_player():
     if is_dead:
@@ -198,7 +203,7 @@ def paint_player():
             hal_draw_rect(pos, vector_add(pos, (1, 1)), color[WHITE])  # add single pixel (pygame draws a 3x3 rect on w=0)
 ```
 
-
+The `revive_player` function checks for more lives to spare, substracts one, resets the player position and flips the animation direction.
 ```python
 def revive_player():
     global dead_count_dir, player_coords, players_path, player_lives, current_player, game_mode
@@ -208,29 +213,15 @@ def revive_player():
         dead_count_dir = -1
 ```
 
-
+If the player was on a roaming path we will reset the position to the start of the path setting upp the `move_mode` and making the fuse invisible again, otherwise there is nothing here to do.
 ```python
 def reset_player_pos():
-    global players_path
+    global move_mode
     if len(players_path) > 0:
         player_coords[current_player] = players_path[0]
         players_path = list()
         move_mode[0] = MM_GRID
         fuse[3] = False
-```
-
-
-```python
-def generate_lines(center, width):
-    retval = []
-    for x in range(0, width):
-        retval.append((vector_add(center, (x, -width)), vector_add(center, (-x, width))))
-    for y in range(-width, width, 1):
-        retval.append((vector_add(center, (width, y)), vector_add(center, (-width, -y))))
-    for x in range(width, 0, -1):
-        retval.append((vector_add(center, (x, width)), vector_add(center, (-x, -width))))
-    random.shuffle(retval)
-    return retval
 ```
 
 ```python
@@ -239,6 +230,7 @@ def kill_player():
     is_dead = True
     dead_count_dir = 1
 ```
+Here we kill the player.. it is simple as that. 
 
 ```python
 def move_fuse():
