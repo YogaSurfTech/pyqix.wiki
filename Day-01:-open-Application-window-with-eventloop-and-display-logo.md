@@ -32,7 +32,6 @@ window_surface = None
 def init():
     global window_surface
     pygame.init()
-    pygame.mixer.init()
     window_surface = pygame.display.set_mode([WINDOW_WIDTH, WINDOW_HEIGHT])
 
 
