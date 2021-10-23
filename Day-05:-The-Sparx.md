@@ -1,10 +1,18 @@
 ## adding sparx: initialization, load and paint
-[(Diff view)](/YogaSurfTech/pyqix/commit/7c491ed9248e8a9412205be1b0696f039ad3bab3)
+The Sparx are quite similar to the fuse: They also walk on a line, and kill the player if they catch him. So we may reuse some functions. But we first start with just painting the Sparx onto our screen. The Sparx has some surprises we will see today.
+But lets start with the well established routine: adding some global variables for our Sparx. As we will have multiple Sparx and need to add more while playing we will use a 2-dimensional list, where every inner list has 6 elements for the characteristics of the sparx:
+1. X-coordinate
+1. Y-coordinate
+1. speed
+1. supersparx (surprise no. 1 see more details in 3rd commit of today)
+1. some more details for supersparx behaviour
+So for now we do not need more than the first two elements
+[(Diff view)](/YogaSurfTech/pyqix/commit/b79dec0a11cff97fa9683b462cf5e2110f4e6b8b):
 ```python
 all_sparx = []  # sparx:x, y, speed, supersparx(=1, normal sparx = 0), IsIOnPlayerPath, PointToStopFlip, PolyToWanderFlip
 sprt_sparx = []
 ```
-
+If the player is killed, the Sparx are respawned at the exact opposite of the playfield. To calculate this position, we need the follwoing routine, which just adds the length of all line segments in the list provided as `poly_path` argument:  
 ```python
 def calc_1d_path(poly_path, close=True):
     """calculates the total length of the path"""
@@ -17,7 +25,7 @@ def calc_1d_path(poly_path, close=True):
         retval += abs(poly_path[-1][1] - poly_path[0][1])
     return retval
 ```
-
+Here we use the function to position the sparx at the opposite site of the playfield, for this we use `calc_vertex_from_1d_path`, use the player´s position and add half of the previous calculated length to it.. Et voilà: the Sparx are at the opposite site of the polygon. 
 ```python
 def reset_sparx(index_player, player_pos=None):
     global all_sparx
@@ -29,19 +37,19 @@ def reset_sparx(index_player, player_pos=None):
                  [x1, y1,  1, 0, False, [], []]]
 
 ```
-
+We introduced the `show_sprite` function yesterday to paint the fuse and use it in the same way now for our Sparx.
 ```python
 def paint_sparx():
     for sparc in all_sparx:
         show_sprite(sprt_sparx, sparc[:2])
 ```
-
+we call our `paint_sparx()`-function:
 ```python
-def paint_playerpath():
+def paint_game():
     [...]
     paint_sparx()
 ```
-
+In our `init()`-function we first load all sparx images and then reset the sparx-list with our `reset_sparx`-function
 ```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode,\
@@ -55,9 +63,14 @@ def init():
         [...]
         reset_sparx(0)
 ```
-
+if you start the program you will see the two sparx directly on the opposite of the Styx on top of the playfield. they are exactly on same position so it looks like one and they are not moving, this we will change in the next commit.
 ## move sparx
-[(Diff view)](/YogaSurfTech/pyqix/commit/196c64b61ad51d99832f56987f2f0ae148d164ba)
+Moving the sparx is easy, but checking if we hit the Styx can get complicated if the speed of the Sparc is getting faster than a single pixel: if the Sparc moves towards the player and the player moves against the Sparc, the follwoing can happen:
+1. player moves 1 pixel before the Sparc (no collision)
+1. sparcs moves two pixel jumping over players position (no collision)
+1. the kill goes undetected
+To solve this problem we need to check for the collision of the path between the old sparc position and the new position (the sparc could cross over an edge) and need to check, if the player position lays on this path. To get an arbitrary path of any polygon we use the following function  `cut_path`:
+[(Diff view)](/YogaSurfTech/pyqix/commit/636b76ec1387d3c1fa42956e0650478c9afc4927)
 ```python
 def cut_path(arg_poly, arg_start, arg_end, direction=1):
     """returns shortest path from start to end laying on arg poly
@@ -93,13 +106,13 @@ def cut_path(arg_poly, arg_start, arg_end, direction=1):
             retval.reverse()
     return retval
 ```
-
+when we start to move the sparx, we need to reset them when the player dies:
 ```python
 def revive_player():
         [...]
         reset_sparx(current_player)
 ```
-
+Here is the `move_sparx()`-function. We store the current position in `old_val` and use the current playfield. However what happens, if you claim a new area and a sparc is on a line of the now claimed area? To allow the Sparc to find its way back, we extend the `search_polys` by the reversed list of `old_polys`: by this if the sparc is not found on the current playfield we check every previous filled polygon the last drawn first and move the sparc on this polygon until he finds a newer one and so on, until the Sparc find its way back to the playfield. This will work as well for spawning new Sparx if the spawnpoint is already claimed. The Sparx will find their way out of it!
 ```python
 def move_sparx():
     for sparc in all_sparx:  # handle sparx movement
@@ -115,12 +128,15 @@ def move_sparx():
                     kill_player()
                 break
 ```
-
+As the last step to finish the movement of the Sparx, we need to call the above shown function in our `handle_movement()`-function:
 ```python
-def move_player(movement):
-[...]
-move_sparx()
+def handle_movement()(movement):
+  [...]
+  move_sparx()
 ```
+By starting the game you can see the Sparx are hunting now the player. One nice design detail: if you stay still, both Sparx arrive at the Styx at the same time. So with these two opponents you can need to be on the move and can never rest. 
+
+However, this is not the end of the Sparx-story: If you survive more than 74 seconds without losing a live, you see a big surprise: **super sparx** we will implement them in our next commit.
 ## implement super sparx (following player on roaming lines)
 [(Diff view)](/YogaSurfTech/pyqix/commit/6cdac8fb0a826d2d108d3577c496075c31d9559d)
 ```python
