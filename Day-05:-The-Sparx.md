@@ -269,21 +269,22 @@ def init():
         tmp.set_colorkey(Color(0))
         sprt_supersparx.append(tmp)
 ```
-
+You can now play with the super sparx and try to evade them. see how this is much more complicated than the normal sparx, by mixing the behaviour of fuse and sparx the game automatically gets more frantic.
 ## spawning of more sparx after 37 sec.
-[(Diff view)](/YogaSurfTech/pyqix/commit/b9225f976a3fa0e6587c343e0c23f584b402f47d)
+In our last commit for today we will implement the logic for spawning new Sparx after 37 seconds. We show the remaining time as a red bar on top of our playfield. Again we start with defining some variables
+[(Diff view)](/YogaSurfTech/pyqix/commit/de66c12c4756c3a5a6a43d6bf54b5bb1d4deadc3):
 ```python
 sparx_respawn = 0  # counts up 37 seconds until next pair of spark is respawned
 sparx_super_spawn = 1  # number of sparx spawned until they mutate to supersparx
 sparx_super_counter = sparx_super_spawn  # counts down how many sparx are spawned until they mutate to supersparx
 ```
-
+While we have already a _real_time_-clock, for all ingame events we need a clock which is measuring time by counting "ticks" which are our frames per second. This is done by incrementing our `frame_counter` after each `handle_movement()` which our gameloop will call a fixed 60 times per second. if we are faster we will not call  `handle_movement()` more often but will draw more frames. So here we return the time which is passed "in game". To pause the game, just stop increment `frame_counter`:
 ```python
 def get_time():
     """in-game time calculated calculated by 1/60th sec tics as updates in game logic"""
     return frame_counter * SKIP_TICKS
 ```
-
+We set our new counter for respawning and reset our sparx to be initially normal
 ```python
 def reset_sparx(index_player, player_pos=None):
     global all_sparx, sparx_respawn, sparx_super_counter
@@ -295,7 +296,7 @@ def reset_sparx(index_player, player_pos=None):
                  [x1, y1,  1, 0, False, [], []]]
 
 ```
-
+This function will be called once every (in game) second and will increment the respawn counter. if it raises above 37 it will be resetted and two new sparx will be placed on top of the initial playfield. On the second time (and everytime after this), all Sparx will be changed to be super sparx:
 ```python
 def tick_sparc_respawn():
     global all_sparx, sparx_respawn, sparx_super_counter, all_sparx
@@ -313,7 +314,7 @@ def tick_sparc_respawn():
             for sparc in all_sparx:
                 sparc[3] = 1
 ```
-
+We modify the `paint_score()`-function to display the red- bar for symbolizing the count-down:
 ```python
 def paint_score():
     print_at("%d  %s" % (highscore[0][0], highscore[0][1]), (0, 13),
@@ -327,7 +328,7 @@ def paint_score():
         if xco1 < xco2:
             hal_draw_rect((xco1, 37), (xco2, 38), color[MIDRED])
 ```
-
+In our gameloop we check if 1 sec is passed and call then the `tick_sparc_respawn()`-function, _if the player is not dead_
 ```python
 def gameloop():  # https://dewitters.com/dewitters-gameloop/
     [...]
@@ -339,5 +340,7 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
                 one_sec_tick = get_time() + 1000
     [...]
 ```
+And that is all for today!
+[See complete file here](YogaSurfTech/pyqix/blob/de66c12c4756c3a5a6a43d6bf54b5bb1d4deadc3/pyqix.py) Try to survive now. you can fill the big, black playfield but if you are too slow, blue super sparx will eat you. Tomorrow we will add the last opponent,  who will avoid that you can just roam a line into the playfield: the Qix!
 ## End result day 5
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_05.png?raw=true"/>
