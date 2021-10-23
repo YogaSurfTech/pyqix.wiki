@@ -136,22 +136,29 @@ def handle_movement()(movement):
 ```
 By starting the game you can see the Sparx are hunting now the player. One nice design detail: if you stay still, both Sparx arrive at the Styx at the same time. So with these two opponents you can need to be on the move and can never rest. 
 
-However, this is not the end of the Sparx-story: If you survive more than 74 seconds without losing a live, you see a big surprise: **super sparx** we will implement them in our next commit.
+However, this is not the end of the Sparx-story: If you survive more than 74 seconds without losing a live, you see a big surprise: **super sparx**!! 
+
+We will implement them in our next commit.
 ## implement super sparx (following player on roaming lines)
-[(Diff view)](/YogaSurfTech/pyqix/commit/6cdac8fb0a826d2d108d3577c496075c31d9559d)
+In original Qix every 37 seconds a new pair of Sparx is spawned but on spawning the 3rd pair, All Sparx are turning blue and they start to follow the player on the roaming player path. This makes it much more difficult to continue to play as you need to keep track of the direction and positions of all 6 sparx as evading them now you need to know if they move clock or counterclockwise. For this we have three more variables defined in the `all_sparx` variable:
+- `IsIOnPlayerPath`: a boolean signaling if the supersparc is following the player on a roaming line
+- `PointToStopFlip`: the supersparc tries to return into its former direction after the poly was filled and this is the point it needs to reach to flip its diretion again 
+- `PolyToWanderFlip`: this is the filled polygon the Sparc needs to encircle until it reaches `PointToStopFlip`
+As always we start with defining our neede variables: a list of blue sparc images and a variable called `split_poly`:
+ [(Diff view)](/YogaSurfTech/pyqix/commit/17342ff3156e7201106630ee689031384dc0af5e).
 ```python
 sprt_supersparx = []
 [...]
 split_poly = None
 ```
-
+For demonstration reasons we will now modify our `reset_sparx()`-function to spawn directly supersparxes so we can play with them after this commit.
 ```python
 def reset_sparx(index_player, player_pos=None):
     [...]
     all_sparx = [[x1, y1, -1, 1, False, [], []],
                  [x1, y1,  1, 1, False, [], []]]
 ```
-
+We also need to modify our `paint_sparx `-function to use the blue sprites if the supersparc flag is 1 (it is located at index=3)
 ```python
 def paint_sparx():
     for sparc in all_sparx:
@@ -160,7 +167,16 @@ def paint_sparx():
             sprites = sprt_supersparx
         show_sprite(sprites, sparc[:2])
 ```
+Now we need to modify the behavior of our sparx: There are two behaviours: 
+* if the sparc finds player_path, it should follow this path 
+* if the sparc is on the players path when it will be converted to a polygon, the sparc continues its way and optionally encircling this polygon so he runs again into the direction it started (clockwise or counterclockwise).
+We modify the move function by checking if the element at `index=4` is true. This means the sparc is following the player on `players_path`.
+If this is the case, we just use playerspath instead of playfield as input for `calc_vertex_from_1d_path` and check if we reached the player.
 
+If the Sparc is currently flipped (runs temporary into the wrong direction) the element at `index=5` contains the point where the flip back to normal occurs and `index=6` contains the polygon the sparc has to follow until it can flip the speed. This will be checked in 
+ `resume_supersparx_normal`. 
+
+The `check_playerpath_supersparx()`-function will check and control, if the current sparc should branch onto `players_path`
 ```python
 def move_sparx():
     for sparc in all_sparx:  # handle sparx movement
@@ -187,7 +203,7 @@ def move_sparx():
                     check_playerpath_supersparx(old_val, sparc)
                     break
 ```
-
+we also check here if between the players old and new position any sparc is located. the player moves only a single pixel but if you want to increase the speed, there should be no bug with tunneling through the opponents. Also we may need to process the velocity-flip for our supersparx, therefore we call `check_super_sparx_after_polysplit()`-function:
 ```python
 def move_player(movement):
     [...]
@@ -207,7 +223,7 @@ def move_player(movement):
     [...]
     check_super_sparx_after_polysplit(players_path, all_sparx)
 ```
-
+This function was already mentioned above: It will check,  if `players_path` lays between the points `old_val` and `sparc[0:2]`, if so the sparc will be marked as IsIOnPlayerPath=True (the index=4 entry in the sparc list) and the position will be set to the beginning of `players_path`:
 ```python
 def check_playerpath_supersparx(old_val, sparc):
     if sparc[3] == 1 and len(players_path) > 0:
@@ -216,7 +232,7 @@ def check_playerpath_supersparx(old_val, sparc):
             sparc[0:2] = players_path[0]
             sparc[4] = True  # this is a supersparc on players path
 ```
-
+Here we check after filling the polygon if the new created polygon is clockwise or counterclockwise, if the orientation and the sparc´s speed differ in sign, we add the start of the `players_path` and last filled polygon to the data of the sparc. The Sparc will continue to move around the new polygon ..
 ```python
 def check_super_sparx_after_polysplit(arg_players_path, arg_sparx):
     for sparc in arg_sparx:  # DONE: supersparx handling on old players Path: avoid sudden flip
@@ -231,7 +247,7 @@ def check_super_sparx_after_polysplit(arg_players_path, arg_sparx):
                 sparc[5] = []
                 sparc[6] = []
 ```
-
+..until it reaches the players start point. Which will be checked in this function which is called in `move_sparx()`
 ```python
 def resume_supersparx_normal(delta_path, sparc):
     if len(sparc[5]) != 0:  # super sparx movement: check for ending flip mode
@@ -241,7 +257,7 @@ def resume_supersparx_normal(delta_path, sparc):
             sparc[5] = []
             sparc[6] = []
 ```
-
+And this was newarly all for the super sparx! we now just have to fill the `sprt_supersparx` list with the new, blue sparx-images:
 ```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode,\
@@ -252,9 +268,6 @@ def init():
         tmp = pygame.transform.scale(tmp, (max(int(size[2] * X_SCALE), 1), max(int(size[3] * Y_SCALE), 1)))
         tmp.set_colorkey(Color(0))
         sprt_supersparx.append(tmp)
-```
-
-```python
 ```
 
 ## spawning of more sparx after 37 sec.
