@@ -304,5 +304,14 @@ def move_player(movement):
     kill_player(False)
 ```
 [See complete file here](/YogaSurfTech/pyqix/blob/448a0e0c6bf35c3b5f819e004ec3258cfb32d5a6/pyqix.py) 
+And you know what? The _gameplay_ is finished! All elements are implemented. You can now play it. But what about the resulting days? The next 4 days we spend in completing the _game_.  This is always the hardest part, as you already have solved all the interesting gameplay qirks and challenges, now you need to focus on completing your project by moving all (boring) details into the right positions. In our case these are for example:
+- game over and restart
+- highscore 
+- levels
+- allow 2-players to compete 
+- adding sound
+- title screen
+
+So we will spent the next 4 days polishing the game to be as complete as the original arcade game!
 ## End result day 6
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_06.png?raw=true"/>
