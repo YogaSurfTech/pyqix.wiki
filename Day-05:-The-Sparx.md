@@ -5,9 +5,10 @@ But lets start with the well established routine: adding some global variables f
 1. Y-coordinate
 1. speed
 1. supersparx (surprise no. 1 see more details in 3rd commit of today)
-1. some more details for supersparx behaviour
+1. some more details for supersparx behaviour(implemented in later commit today)
+
 So for now we do not need more than the first two elements
-[(Diff view)](/YogaSurfTech/pyqix/commit/b79dec0a11cff97fa9683b462cf5e2110f4e6b8b):
+[(Diff view)](/YogaSurfTech/pyqix/commit/80cc659c26b9a8dd186b4c2d3092f4d2877c31a9):
 ```python
 all_sparx = []  # sparx:x, y, speed, supersparx(=1, normal sparx = 0), IsIOnPlayerPath, PointToStopFlip, PolyToWanderFlip
 sprt_sparx = []
@@ -65,12 +66,14 @@ def init():
 ```
 if you start the program you will see the two sparx directly on the opposite of the Styx on top of the playfield. they are exactly on same position so it looks like one and they are not moving, this we will change in the next commit.
 ## move sparx
-Moving the sparx is easy, but checking if we hit the Styx can get complicated if the speed of the Sparc is getting faster than a single pixel: if the Sparc moves towards the player and the player moves against the Sparc, the follwoing can happen:
+Moving the sparx is easy, but checking if we hit the Styx can get complicated if the speed of the Sparc is getting faster than a single pixel: if the Sparc moves towards the player and the player moves against the Sparc, the following can happen:
 1. player moves 1 pixel before the Sparc (no collision)
 1. sparcs moves two pixel jumping over players position (no collision)
 1. the kill goes undetected
+
+[(Diff view)](/YogaSurfTech/pyqix/commit/c229bf5dba9373f530fb0658c6648a8414b286fb)
+
 To solve this problem we need to check for the collision of the path between the old sparc position and the new position (the sparc could cross over an edge) and need to check, if the player position lays on this path. To get an arbitrary path of any polygon we use the following function  `cut_path`:
-[(Diff view)](/YogaSurfTech/pyqix/commit/636b76ec1387d3c1fa42956e0650478c9afc4927)
 ```python
 def cut_path(arg_poly, arg_start, arg_end, direction=1):
     """returns shortest path from start to end laying on arg poly
@@ -145,7 +148,7 @@ In original Qix every 37 seconds a new pair of Sparx is spawned but on spawning 
 - `PointToStopFlip`: the supersparc tries to return into its former direction after the poly was filled and this is the point it needs to reach to flip its diretion again 
 - `PolyToWanderFlip`: this is the filled polygon the Sparc needs to encircle until it reaches `PointToStopFlip`
 As always we start with defining our neede variables: a list of blue sparc images and a variable called `split_poly`:
- [(Diff view)](/YogaSurfTech/pyqix/commit/17342ff3156e7201106630ee689031384dc0af5e).
+ [(Diff view)](/YogaSurfTech/pyqix/commit/9bc6466662404388fd8658c238eb5b0b12aa2b04).
 ```python
 sprt_supersparx = []
 [...]
@@ -272,7 +275,7 @@ def init():
 You can now play with the super sparx and try to evade them. see how this is much more complicated than the normal sparx, by mixing the behaviour of fuse and sparx the game automatically gets more frantic.
 ## spawning of more sparx after 37 sec.
 In our last commit for today we will implement the logic for spawning new Sparx after 37 seconds. We show the remaining time as a red bar on top of our playfield. Again we start with defining some variables
-[(Diff view)](/YogaSurfTech/pyqix/commit/de66c12c4756c3a5a6a43d6bf54b5bb1d4deadc3):
+[(Diff view)](/YogaSurfTech/pyqix/commit/1778a91dfef12e1e180d53c92d4e09f80fcf3eb5):
 ```python
 sparx_respawn = 0  # counts up 37 seconds until next pair of spark is respawned
 sparx_super_spawn = 1  # number of sparx spawned until they mutate to supersparx
@@ -341,6 +344,6 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
     [...]
 ```
 And that is all for today!
-[See complete file here](YogaSurfTech/pyqix/blob/de66c12c4756c3a5a6a43d6bf54b5bb1d4deadc3/pyqix.py) Try to survive now. you can fill the big, black playfield but if you are too slow, blue super sparx will eat you. Tomorrow we will add the last opponent,  who will avoid that you can just roam a line into the playfield: the Qix!
+[See complete file here](/YogaSurfTech/pyqix/blob/1778a91dfef12e1e180d53c92d4e09f80fcf3eb5/pyqix.py) Try to survive now. you can fill the big, black playfield but if you are too slow, blue super sparx will eat you. Tomorrow we will add the last opponent,  who will avoid that you can just roam a line into the playfield: the Qix!
 ## End result day 5
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_05.png?raw=true"/>
