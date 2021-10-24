@@ -1,6 +1,8 @@
 ## adding fuse: initialization, paint and move
-([Diff view](/YogaSurfTech/pyqix/commit/651905a7fd991b5a722b11ea2a1791c60c03d5e0))
-After yesterdays marathon of functions we have today something much more simple: We will implement the fuse, which will start following the Styx on  `players_path`, if he stops for 1 second. the fuse is a random sprite of 8 different pictures which are added in this commit. For displaying the images randomly we first need to import the module `random` Accoding to our plan from yesterday, we now define the global variables we need: first the `fuse_sleep` is just a constant for the 1 sec delay, `fuse` is a list of variables we need to maintain the state and `sprt_fuse` are the images we load from disk and use for displaying:
+After yesterdays marathon of functions we have today something much more simple: We will implement the fuse, which will start following the Styx on  `players_path`, if he stops for 1 second. the fuse is a random sprite of 8 different pictures which are added in this commit
+([Diff view](/YogaSurfTech/pyqix/commit/133c328b166c90c40c7c1560f23513aaf6224873)):
+
+For displaying the images randomly we first need to import the module `random`. According to our plan from yesterday, we now define the global variables we need the `fuse_sleep`, which is just a constant for the 1 sec delay, `fuse` is a list of variables we need to maintain the state and `sprt_fuse` is a list of images we load from disk and use for displaying:
 ```python
 import random
 [...]
@@ -137,8 +139,11 @@ To make the fuse (and all later following opponents) a real thread the player ne
 1. paint the object you are implementing 
 1. define the movement (or behaviour)
 1. initializes the variables in our init()-function
+
+[(Diff view)](/YogaSurfTech/pyqix/commit/8f196526bb1d932a449a8561561c817c6a297ca3):
+
 As you can see, step 1 involves the definition of some variables. `dead_counter` is a counter which counts up to show the killing animation and if you later decrease it it plays backwards for the revive animation. If you count up or down is controlled by the `dead_count_dir` variable which is either 1, or -1. The boolean `is_dead` controls if the player is painted or the killing animation and the last three variables are constants to define the animation:
-[(Diff view)](/YogaSurfTech/pyqix/commit/464edb0faff3bca29afc85ccf16e65ff4d2f64f4)
+
 ```python
 dead_counter = 0
 dead_count_dir = 1  # direction of dead anim
@@ -264,6 +269,6 @@ def handle_movement():
                     move_fuse()
             player_coords[current_player] = candidate
 ```
-[See complete file here](YogaSurfTech/pyqix/blob/464edb0faff3bca29afc85ccf16e65ff4d2f64f4/pyqix.py). Now we have our first opponent hunting the Styx. The game cannot restart  so after losing 3 lives it just freezes and you need to complete restart the program, but before changing this we want to add more opponents. Tomorrow we will add the Sparx!
+[See complete file here](/YogaSurfTech/pyqix/blob/8f196526bb1d932a449a8561561c817c6a297ca3/pyqix.py). Now we have our first opponent hunting the Styx. The game cannot restart  so after losing 3 lives it just freezes and you need to complete restart the program, but before changing this we want to add more opponents. Tomorrow we will add the Sparx!
 ## End result day 4
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_04.png?raw=true"/>
