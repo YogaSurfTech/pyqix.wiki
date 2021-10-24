@@ -1,5 +1,8 @@
 ## qix movement and killing player
-[(Diff view)](/YogaSurfTech/pyqix/commit/e46bfb59dff50dd0e877e8313dad4a642a0101c0)
+Today we finally create the game´s name patron: the Qix. 
+If you played the game up to the 3rd level (for which I congratulate you, because it is not easy to reach!) you recognize that the game supports up to 2 Qix, so we will start also directly to support more than one Qix. The solution is (as so often in python), to use a list 
+We start as always with defining the variables we need, then paint it and later deal with the movement and game-logic
+[(Diff view)](/YogaSurfTech/pyqix/commit/e46bfb59dff50dd0e877e8313dad4a642a0101c0):
 ```python
 qix_coords = [[[], []], [[], []]]  # x/y, x/y coordinates  of qix lines for each player
 max_qix = [1, 1]  # number of qixes (in later levels are 2 if you manage to split them you win the level)
@@ -11,9 +14,9 @@ qix_min_change = 3
 qix_max_change = 15
 qix_min_speed = 1
 qix_max_speed = 10
-qix_color_index = 0
+qix_color_index = [0,0]
 ```
-
+The Qix moves randomly, so the first thing we need is a function to create a arbitrary vector of length 1:
 ```python
 def get_random_vector(arg_max, arg_min=0.0):  # TODO :optimize: rnd_x and get y by pythagoras; length is always 1.0 then
     retval = [random.random() - .5, random.random() - .5]
@@ -23,16 +26,16 @@ def get_random_vector(arg_max, arg_min=0.0):  # TODO :optimize: rnd_x and get y 
     retval[1] = (retval[1] / length) * factor
     return retval
 ```
-
+We are using a small function which cycles through the 3 colors of the qix with a probability of 7%. The current color is stored in the global variable `qix_color_index`. As we latter need to support 2 Qix, the argument `index` marks which Qix color we may increase
 ```python
-def qix_change_color():
+def qix_change_color(index):
     global qix_color_index
     qix_colors = [MIDRED, BLUE, GREEN]
     if random.random() * 100 < 7:
-        qix_color_index = (qix_color_index + 1) % len(qix_colors)
-    return color[qix_colors[qix_color_index]]
+        qix_color_index[index] = (qix_color_index[index] + 1) % len(qix_colors)
+    return color[qix_colors[qix_color_index[index]]]
 ```
-
+Here we paint our Qix: The qix lines are consisting of 5 elements: 2 times X and Y coordinate pair and a color.
 ```python
 def paint_qix():
     for q in range(max_qix[current_player]):  # paint qixes
@@ -40,20 +43,20 @@ def paint_qix():
             qix_lst = [(qix[0], qix[1]), (qix[2], qix[3])]
             draw_list(qix_lst, qix[4], False)
 ```
-
+We need to call our `paint_qix()`-function in our general `paint_game()`:
 ```python
-def paint_player():
+def paint_game():
     [...]
     paint_qix()
 ```
-
+Here is our movement defined. Actually we move the qix only every 3rd frame (around every 20th of a second). Which I analyzed from a recorded MAME session. we are creating a new line by using the below described function `qix_move` and add the return value into our list of qix coordinates in `qix_coords` . If player is roaming a line we check, if any of our lines collides with `players_path`
 ```python
 def move_qix():
     global frame_counter, qix_coords, point_of_death
     if frame_counter % 3 == 0:  # handle qix movement
         for q in range(max_qix[current_player]):
             qix = qix_move(q)
-            qix.append(qix_change_color())
+            qix.append(qix_change_color(q))
             qix_coords[current_player][q] = qix_coords[current_player][q][1:]
             qix_coords[current_player][q].append(qix)
             if move_mode[0] != MM_GRID:
@@ -63,7 +66,7 @@ def move_qix():
                         kill_player()
 
 ```
-
+This function searches for new targets for the moving endpoints of the qix line(segment). It searches for a single point, which must be inside the playfield and then tries to find a second point, which is also inside the playfield. If this does not work for 5 tries, the distance between the two points is reduced.
 ```python
 def qix_set_target():
     retval = []
@@ -88,14 +91,14 @@ def qix_set_target():
     retval.append(pt2)
     return retval
 ```
-
+This is just a small function to check if both points are inside the playfield:
 ```python
 def check_collisions(points_to_check):
     pt1 = is_inside(playfield[current_player], points_to_check[0], (0, 0))
     pt2 = is_inside(playfield[current_player], points_to_check[1], (0, 0))
     return pt1, pt2
 ```
-
+So this method takes the current most current qix line and moves its endpoints to the previously defined targets and checks for collisions with `playfield` or `players_path`
 ```python
 def qix_move(q):
     """
@@ -116,8 +119,6 @@ def qix_move(q):
     dx = abs(qix_coords[current_player][q][-1][0] - qix_coords[current_player][q][-1][2])
     dy = abs(qix_coords[current_player][q][-1][1] - qix_coords[current_player][q][-1][3])
     qix_change_counter -= 1
-    if dx > GAME_WIDTH/4 or dy > GAME_HEIGHT/4:
-        pass
     loop_detect = 0
     vel_candidates = [(0, 0), (0, 0)]
     pt_candidates = [(0, 0), (0, 0)]
@@ -155,7 +156,7 @@ def qix_move(q):
     retval.append(pt_candidates[1][1])
     return retval
 ```
-
+We are starting to move the Qix already during the "reborn" Animation of the Styx:
 ```python
 def handle_movement():
     [...]
@@ -164,7 +165,22 @@ def handle_movement():
     [...]
     move_qix()
 ```
-
+As the initialization of the qix is rather complex we put all the code into a separate function. It just fills the coordinates with 7 Qix-lines 
+```python
+def init_qix(index_player):
+    global qix_coords, qix_speed
+    for q in range(max_qix[index_player]):
+        qix_speed[q] = [get_random_vector(15, 5), get_random_vector(15, 5)]
+        qix_coords[index_player][q] = []
+        for index in range(0, 7):
+            qix_coords[index_player][q].append(
+                [(GAME_WIDTH * 0.45) + index * qix_speed[q][0][0], (GAME_HEIGHT * 0.45) + index * qix_speed[q][0][1],
+                 (GAME_WIDTH * 0.45) + index * qix_speed[q][1][0], (GAME_HEIGHT * 0.45) + index * qix_speed[q][1][1],
+                 color[qix_color_index[q]]])
+            qix_change_color(q)
+        qix_speed[q] = [get_random_vector(15, 5), get_random_vector(15, 5)]
+```
+Here we just call the qix for player 1 and 2:
 ```python
 def init():
     [...]
@@ -173,37 +189,22 @@ def init():
     init_qix(0)
     init_qix(1)
 ```
-
-```python
-def init_qix(index_player=-1, remote_control=None):
-    global qix_coords, qix_speed, qix_rc, qix_rc_counter, qix_rc_index
-    if index_player == -1:
-        index_player = current_player
-    qix_rc = None
-    for q in range(max_qix[index_player]):
-        qix_speed[q] = [get_random_vector(15, 5), get_random_vector(15, 5)]
-        qix_coords[index_player][q] = []
-        for index in range(0, 7):
-            qix_coords[index_player][q].append(
-                [(GAME_WIDTH * 0.45) + index * qix_speed[q][0][0], (GAME_HEIGHT * 0.45) + index * qix_speed[q][0][1],
-                 (GAME_WIDTH * 0.45) + index * qix_speed[q][1][0], (GAME_HEIGHT * 0.45) + index * qix_speed[q][1][1],
-                 color[qix_color_index]])
-            qix_change_color()
-        qix_speed[q] = [get_random_vector(15, 5), get_random_vector(15, 5)]
-```
+So here is now your final opponent: The Qix is moving and can already kill you! But if you are killed by the Qix the game shows you exactly where the Qix striked and creates some "bubbles" around the location. This happens during the death animation, so we are adding this now to our Qix.
 
 ## adding death bubble anim to qix death
+A game is a lot about graphical representation and the fun with such an old game like Qix is, that you see this in its purest form as there is no distraction and everything is at its place by pure necessity. That is also true for the "death bubbles" we are adding now. While the code is not too complicated, it adds to the graphical understanding of a player who gots killed as the animation shows the area where the Qix touched the `players_path`. Because during the game you may not look at all of your path, so you may not see the deadly strike of the Qix and you may assume an error in the game. It is of vital importance to show the player exactly why he lost a live.
 [(Diff view)](/YogaSurfTech/pyqix/commit/448a0e0c6bf35c3b5f819e004ec3258cfb32d5a6)
+We are defining our global variables to keep the state of our elements:
 ```python
 point_of_death = (0, 0)
 +killed_by_qix = False
-+dead_bubbles = []   # the three death bubbles: each on e has center, rad, outline, [list of black lines erasing circles]
++dead_bubbles = []   # the three death bubbles: each one has center, rad, outline, [list of black lines erasing circles]
 +bubble_radius = [2, 4]
 +dead_range = 16
 +dead_anim_segments = 12  # death animation segments: 6 segments for showing 3 bubbles and rest for pause and resolving
 +dead_anim_pause = 2  # pause between showing bubbles and resolving them
 ```
-
+We create a function to draw circles, luckily pygame already has such a function. As we are supporting different horizontal and vertical resolutions we draw an ellipse(which mostly resembles a circle).
 ```python
 def hal_draw_circle(arg_color, center, radius, fill=1):
     fill = int(min(fill, min(radius * X_SCALE, radius * Y_SCALE)))
@@ -211,7 +212,7 @@ def hal_draw_circle(arg_color, center, radius, fill=1):
             radius * 2 * X_SCALE, radius * 2 * Y_SCALE)
     pygame.draw.ellipse(screen, arg_color, rect, fill)
 ```
-
+In our death_anim function we need to add painting the bubbles if the dead was caused by the Qix:
 ```python
 def death_anim():
     """shows the player animation in dependency of dead_counter (rays of diagonal lines)
@@ -238,10 +239,21 @@ def death_anim():
     [...]
     killed_by_qix = False
     [...]
-
 ```
-
-
+Here we generate a list of line coordinates which are moving around a square and connecing the opposite of the square. The idea is to delete the square by drawing black lines over the circles. As we shuffle the list, it results in a dissolve pattern 
+````python
+def generate_lines(center, width):
+    retval = []
+    for x in range(0, width):
+        retval.append((vector_add(center, (x, -width)), vector_add(center, (-x, width))))
+    for y in range(-width, width, 1):
+        retval.append((vector_add(center, (width, y)), vector_add(center, (-width, -y))))
+    for x in range(width, 0, -1):
+        retval.append((vector_add(center, (x, width)), vector_add(center, (-x, -width))))
+    random.shuffle(retval)
+    return retval
+````
+if the player is killed we need now to deliver an argument to state if it was killed by the Qix, if so we initialize the `dead_bubbles` with their locations and dissolve line patterns
 ```python
 def kill_player(qix_kill):
     global is_dead, dead_count_dir, killed_by_qix, dead_bubbles
@@ -263,20 +275,21 @@ def kill_player(qix_kill):
             dead_bubbles.append((center, bubble_radius[1], 1, lines))
             dead_bubbles.append((center, bubble_radius[0], 1, lines))
 ```
-
+As we changed the signature of `kill_player(qix_kill)` by adding the required argument if player was killed by Qix, we need to add a `False` to all previous calls to `kill_player`
 ```python
 def move_fuse():
     [...]
     kill_player(False)
 ```
-
+On killing the player with the Qix, we need to define the `point_of_death` where the Qix actually touched the player (or more probable, the `players_path`)
 ```python
 def move_qix():
+    global frame_counter, qix_coords, point_of_death
     [...]
     point_of_death = get_first_collision(collision)
     kill_player(True)
 ```
-
+Again, as we changed the signature of `kill_player(qix_kill)` by adding the required argument if player was killed by Qix, we need to add a `False` to all previous calls to `kill_player`
 ```python
 def move_sparx():
     [...]
@@ -284,7 +297,7 @@ def move_sparx():
     [...]
     kill_player(False)
 ```
-
+here too:
 ```python
 def move_player(movement):
     [...]
