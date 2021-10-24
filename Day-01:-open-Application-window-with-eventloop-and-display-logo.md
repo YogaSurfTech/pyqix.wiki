@@ -18,7 +18,7 @@ Initializing usually means setting up graphic and sound system, loading resource
 
 So we continue then with adding to our small script the pygame import statement so we can use the pygame library, the two mentioned methods `init()` and `gameloop()`,  2 constants for our window dimensions and one global variable for our window. We tr to use Constants and variables through most of our code to clarify the meaning of some number. I hope you agree that `pygame.display.set_mode([WINDOW_WIDTH, WINDOW_HEIGHT])` is better to read than `pygame.display.set_mode([1024,1024])`. Also by using the same constants on multiple places you have a single place to change, for example if you want to modify your window resolution.
 Also important here is that we initiate the pygame system _once_ (and pygame.mixer for sound) and create a "**surface**" in our specified dimensions(the surface is needed to later draw something into our window), we need to have our gameloop running forever (therefore `while 1`). In this loop we asking pygame for events happening from the user. At the moment we are reacting only on QUIT event to end the application
- [(Diff view)](/YogaSurfTech/pyqix/commit/144cf6da42b015d3e194b911d1a334b45b8bb42e).
+ [(Diff view)](/YogaSurfTech/pyqix/commit/f25c6da04dc9bd246e30778f7748de5cf1f295f2).
 ```python
 import pygame
 from pygame.locals import *
@@ -54,7 +54,7 @@ We are using three different dimensions in our game:
 1. the size of our application window (currently 1024 x 1024 pixel)
 1. the size of our game-screen (also currently 1024 x 1024 pixel)
 1. the size of the Qix game (we are using the original resolution of 256 x 256 pixel). 
-We will scale our gamescreen after every paint to fit into our application window (if you make the game screen smaller(say 128x128), the game gets more pixelated) [(Diff view)](/YogaSurfTech/pyqix/commit/3f9c10caaa6d8016c3a6e2413a9c20949d2d317a).
+We will scale our gamescreen after every paint to fit into our application window (if you make the game screen smaller(say 128x128), the game gets more pixelated) [(Diff view)](/YogaSurfTech/pyqix/commit/fe4a10596001e82db1f9fad47041ca03f6b9cbfe).
 
 We need another build-in python module for creating file paths and do not have to struggle with "/" or "\\" on different OSes like windows or linux. This very common module is called `os`:
 ```python
@@ -129,7 +129,7 @@ Last step is the modification of the gameloop to call `paint_game()` and display
 ## implementing fixed timeloop
 The gameloop is the heart of our game and it is important to get it right. Otherwise your game may run too slow or too fast on different HW. The best and most comprehensive explanation is found here: https://dewitters.com/dewitters-gameloop/ .
 We want to make sure our game runs with 60 FPS and the gameloop (tomorrow) will be called 60 times per second while we paint as much frames as we can.
-So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time [(Diff view)](/YogaSurfTech/pyqix/commit/5eee189bfa6fb3bab20f658c1bf3e6e3b9087b27).
+So we add a bunch of constants and a `frame_counter` variable. The frame_counter will later be responsible for measuring in-game time [(Diff view)](/YogaSurfTech/pyqix/commit/83c4aaed465184e991840f2afa3edebbabe6a2bd).
 ```python
 TPS = 60  # number of game updates per second
 SKIP_TICKS = 1000 / TPS  # ms to start skipping frames
