@@ -1,13 +1,13 @@
 ## create, init and paint playfield
-The first commit is simple: we want to draw a rectangle on our screen. Unfortunately we need to make it a little bit more complicated (what we do now we save later :) )
-[(Diff view)](/YogaSurfTech/pyqix/commit/64a5ab55205a4613bca2c8fcd35e1770dc209391).
+The first commit is simple: we want to draw a rectangle on our screen. Unfortunately we need to make it a little bit more complicated (what we do now, we save later :) )
+[(Diff view)](/YogaSurfTech/pyqix/commit/abd3563d24a011073ffd893528ac8cefa4a325e2).
 
 Qix does not have many colors, so we will define constants to make our code more readable. Every constant is an index into our list of colors:
 ```python
 BLACK = 0
 WHITE = 1
 ```
-Then we define the colors from the game. I actually took them from a screenshot of Mame. Also we define the playfield, as Qix is a 2-player game we will have a list with two lists inside (see [Excerpt 2](/YogaSurfTech/pyqix/wiki/Excerpt-2:-What-are-lists-in-Python%3F) for more details). 
+Then we define the colors from the game. I actually took them from a screenshot of MAME. Also we define the playfield, as Qix is a 2-player game we will have a list with two lists inside (see [Excerpt 2](/YogaSurfTech/pyqix/wiki/Excerpt-2:-What-are-lists-in-Python%3F) for more details). 
 ```python
 color = [(0, 0, 0), (255, 255, 255), (73, 73, 73),        # BLACK,   WHITE,  DARKGREY
          (255, 255, 73), (217, 92, 74), (128, 128, 128),  # YELLOW,  MIDRED, GREY
@@ -68,7 +68,7 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
 ```
 ## load fonts and live icons and print score, lives and claim
 We will finish the static output of our game in this commit to show you how to write texts and use fonts in pygame
-[(Diff view)](/YogaSurfTech/pyqix/commit/83eeea8647f5b180855d219b46bbf4fba9e2db81).
+[(Diff view)](/YogaSurfTech/pyqix/commit/f6bfac5e8ce936e031b7dc003534662c937dbe0e).
 
 We first (re)define some more constants to keep our code readable. The first 4 constants are used by `print_at()` method to make it possible to center the output. Then we have 3 entries for our different sized fonts. Also we need more color, so we add `YELLOW` as a new index:
 ```python
@@ -172,6 +172,6 @@ def init():
     [...]
 ```
 ## Endresult Day 2:
-[See complete file  here](/YogaSurfTech/pyqix/blob/83eeea8647f5b180855d219b46bbf4fba9e2db81/pyqix.py)
+[See complete file  here](/YogaSurfTech/pyqix/blob/f6bfac5e8ce936e031b7dc003534662c937dbe0e/pyqix.py)
 So we have now set our stage. Everything is in place to start with the first interactive part: The player itself. 
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_02.png?raw=true"/>
