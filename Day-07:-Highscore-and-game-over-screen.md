@@ -1,6 +1,8 @@
 ## implementing game over and restart of game
-[(Diff view)](/YogaSurfTech/pyqix/commit/98cff1674239ca0bb21442cc8ece52b142480be5)
+Most game projects are dying exactly here: gameplay is finished but the motivation is low to complete the game, so people tend to stash the project and start on something new. So now we will add more small features and we try to learn more about programming games or python in general. So we start our day with an easy task to display a gameover message and being able to restart the game
+[(Diff view)](/YogaSurfTech/pyqix/commit/6cb009fa394388be8be4f1b1ff140de15f93dae5):
 
+For this we need to introduce a new variable called `game_mode` which holds the current mode the game is in. Currently we have only 2 gamemodes, game or game_over but later we may need more. Also we need a game_over logo and the fitting coordinates to show it:
 ```python
 GM_GAME = "game"
 GM_GAMEOVER = "game_over"
@@ -11,16 +13,14 @@ game_mode = GM_GAMEOVER
 [...]
 game_over_coord = (81, 98)
 ```
-
-
+As the game_mode is from central meaning we want to have a function to set it (so it is easier to debug a game_mode change)
 ```python
 def set_game_mode(mode):
     global game_mode
     game_mode = mode
 
 ```
-
-
+Here is our modification of the paint method where we are painting different elements depending on our game mode
 ```python
 def paint_game():
     hal_blt(logo, (24, 16))
@@ -37,16 +37,10 @@ def paint_game():
         paint_claimed_and_lives()
         hal_blt(game_over, game_over_coord)
 ```
-
-
+During revive we need to set the mode to game over, if no live is available anymore:
 ```python
 def revive_player():
-```
-
-
-```python
-def revive_player():
-    global dead_count_dir, player_coords, players_path, player_lives, current_player
+ global dead_count_dir, player_coords, players_path, player_lives, current_player
     player_lives[current_player] -= 1
     if player_lives[current_player] > 0:
         dead_count_dir = -1
@@ -55,8 +49,7 @@ def revive_player():
     else:
         set_game_mode(GM_GAMEOVER)
 ```
-
-
+The game mode is also very important for our `handle_movement()`-function where all our game-logic happens.  Basically we handle the movement only in mode `GAME`, in `GAME_OVER` we directly exit:
 ```python
 def handle_movement():
     global path_mode, is_dead, dead_counter, dead_count_dir
@@ -89,8 +82,7 @@ def handle_movement():
                 move_sparx()
                 move_qix()
 ```
-
-
+Now we come to the interesting point: _restarting_ the game. For this we need to split our current `init()`-function into an initialization part and a reset part. Initialization is done only once (loading graphics, etc) and reset() will (re)initialize the game so it can start. First part is resetting the playfield, which needs to set `playfield` to the initial form, deleting `old_polys`, `old_poly_colors` and `players_path`:
 ```python
 def reset_playfield(index_player):
     global playfield, old_polys, old_poly_colors, players_path
@@ -99,19 +91,18 @@ def reset_playfield(index_player):
     old_poly_colors[index_player] = []  # the colors of the polys (fast or slow)
     players_path = []  # the path the player will draw on screen
 ```
-
-
+Here we reset the rest of the game, for exampel starting player, live counters, move_mode etc. We just cut out a lot of stuff from `init()`-function and place it here:
 ```python
 def reset():
     global current_player, player_lives, player_coords, move_mode, fuse, max_qix, qix_coords, \
-        fire_slow, fire_fast, up, down, left, right, is_dead,dead_counter, dead_count_dir, path_mode
+        fire_slow, fire_fast, up, down, left, right, is_dead, dead_counter, dead_count_dir, scores
     current_player = 0
     reset_playfield(0)
     player_lives = [start_player_lives, start_player_lives]
     player_coords = [player_start, player_start]
     move_mode = [MM_GRID, MM_SPEED_SLOW]
-    path_mode = None  # line mode for drawing current path
     fuse = [0, 0, 0, False]  # fuse hunts player, if he draws a line and stops[x,y,sleep_timer,visible]
+    scores = [0, 0]
     reset_sparx(0)
     max_qix = [1, 1]
     qix_coords = [[[], []], [[], []]]  # 2 qixes with x x/y coordinate of qix
@@ -122,7 +113,7 @@ def reset():
     dead_count_dir = -1
     is_dead = True
 ```
-
+And in `init()` we load and scale the game_over image and set the initial game mode to `GAME_OVER` (as an arcade game we do not give any freebies :) )
 ```python
 def init():
     global window_surface, screen, logo, fonts, game_over, active_live, inactive_live, \
@@ -133,7 +124,7 @@ def init():
     [...]
     set_game_mode(GM_GAMEOVER)
 ```
-
+As the game starts in game over mode, how do we start it? by pressing either "1" or "2" key 
 ```python
 def release_key(key):
     [...]
@@ -142,29 +133,27 @@ def release_key(key):
     if key == pygame.K_2:  # "2"-key
         reset()
 ```
-
+A small detail: the Sparx respawn should not be counting down during game over:
 ```python
 def gameloop():
 if not is_dead and player_lives[current_player] > 0 and game_mode==GM_GAME:
                     tick_sparc_respawn()
     [...]
 ```
-
+Here the additional description of our new functional keys:
 ```python
 if __name__ == '__main__':
     [...]     
     print("<1>, <2> start one player game")
 ```
 
-
 ## implementing credits
-[(Diff view)](/YogaSurfTech/pyqix/commit/2909971aa705349127259ef4afb8ab3ed7d1abe4)
-
+We started already with the arcade simulation of starting a game, so we should continue here to simulate to add some coins and count up the credits. This is a very small detail and a low-hanging fruit [(Diff view)](/YogaSurfTech/pyqix/commit/04973f26acaa648439a3368d8c434993a05b8a41):
+First we need another global variable for keeping track of the credits:
 ```python
 credit = 0
 ```
-
-
+If the game is over we display the credits:
 ```python
 def paint_game():
     [...]
@@ -173,8 +162,7 @@ def paint_game():
         print_at("CREDITS", (0, 22), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
         print_at("%02i" % credit, (0, 29), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
 ```
-
-
+On restarting the game, we subtract a credit
 ```python
 def reset():
     global current_player, credit, player_lives, player_coords, move_mode, fuse, max_qix, qix_coords, \
@@ -182,6 +170,7 @@ def reset():
     [...]
     credit -= 1
 ```
+If you can use credits we need to add them as well, luckily we just can simulate the insertion of a coin. We are orienting us (as all other keys already) on the de-facto MAME-standard by using "5" and "6" keys and stop on a limit of 30 coins (like the original arcade)
 ```python
 def press_key(key):
     [...]
@@ -192,7 +181,7 @@ def press_key(key):
     if credit > 30:
         credit = 30
 ```
-
+Now we check for sufficient credits before starting the game
 ```python
 def release_key(key):
     [...]
@@ -203,6 +192,7 @@ def release_key(key):
         if credit > 2:
             reset()
 ```
+And add the obligatory information into our printed message:
 ```python
 if __name__ == '__main__':
     [...]
