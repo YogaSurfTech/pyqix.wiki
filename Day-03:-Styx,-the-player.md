@@ -1,5 +1,5 @@
 ## initialize and paint player
-[(Diff view)](/YogaSurfTech/pyqix/commit/5d77609eed255482d5c2a8e1368e3928a7e06c59)
+[(Diff view)](/YogaSurfTech/pyqix/commit/28d417a927e63b735a7d9041fe28057696897524)
 Today we will add a very big chunk of code because the player movement will aly the foundation for the opponents as well. All Items follow a similar pattern:
 1. Define the variables in our global section you need
 1. paint the object you are implementing in our `paint_game()`-function
@@ -63,7 +63,7 @@ If you start the game know you can see the Styx on its starting position, but un
 To move the player we need some stuff:
 * the build in math-module  to calculate square roots and getting the sign of a number
 * itertools to create later a function to iterate a list pairwise
-[(Diff view)](/YogaSurfTech/pyqix/commit/66662b3f8189be08b76d8544b458008d96a7737c)
+[(Diff view)](/YogaSurfTech/pyqix/commit/02b8fefc5660d0527d1d1fdc76dbabe31fbc9c6f)
 ```python
 import math
 import itertools
@@ -427,7 +427,7 @@ For creating the roaming mode we need to setup a state model to keep track of th
 * `move_mode` keeping track if Styx is located on grid (playfield), or horizontal or vertical roaming
 * boolean flags for fast and slow keys
 
-[(Diff view)](/YogaSurfTech/pyqix/commit/f6e891ec1f94d9742170fba518676a4c7748dd1d)
+[(Diff view)](/YogaSurfTech/pyqix/commit/bac9d407654e144bfaa1904d44402fbaa23d19aa)
 ```python
 MM_GRID = "grid"         # MoveModes
 MM_SPEED_FAST = "fast"
@@ -577,7 +577,7 @@ Now you can move the Styx in two different modes: on the playfield and free roam
 ## splitting playfield after roaming
 The last step for today is detecting and handling, if the player ends roaming mode and update the playfield accordingly. As soon as the Styx collides in roaming mode with the playfield again, the playerspath will be uesd to split the playfield into two polygons. one will be the new playfield and the second will be filled as "claimed"in a color which shows the slow or fast mode.
 So we start to define two lists for keeping the claimed polygons and their color:
-[(Diff view)](/YogaSurfTech/pyqix/commit/043241811a8456ac45bfcfc9826bd2b962d3692e)
+[(Diff view)](/YogaSurfTech/pyqix/commit/eb2f37b1b1c278984b402df9d95d2bb3b7329a6c)
 ```python
 old_polys = [[], []]
 old_poly_colors = [[], []]
@@ -731,5 +731,5 @@ def handle_movement():
 ```
 
 # Endresult Day 3:
-[See complete file here](YogaSurfTech/pyqix/blob/043241811a8456ac45bfcfc9826bd2b962d3692e/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
+[See complete file here](YogaSurfTech/pyqix/blob/eb2f37b1b1c278984b402df9d95d2bb3b7329a6c/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_03.png?raw=true"/>
