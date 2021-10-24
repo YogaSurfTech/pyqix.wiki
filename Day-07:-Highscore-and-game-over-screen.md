@@ -200,20 +200,21 @@ if __name__ == '__main__':
 ```
 
 ## implementing display of highscore table
-[(Diff view)](/YogaSurfTech/pyqix/commit/d35bc917eae888de934b39dcdde4716bc6742a9c)
+Old arcades had always highscore tables so if you were good in a game, you could show-off to your friends (at least until the next power-cycle as they were usually not stored somewhere). We already added the list of highscores into the game at a very early commit, but only used the first entry. This will change now by this commit 
+[(Diff view)](/YogaSurfTech/pyqix/commit/cf86a94b8d20e1db117c4e145459a4900a9ea11e):
+Our goal is to flip on gameover between game over screen and the highscore list. 
+We need another Game_mode to show the Highscore:
 ```python
 GM_HIGHSCORE = "highscore"
 ```
-
-
+We need to wait a certain amount of time for the change between game over screen and highscore table. This time we could store in a glbal variable, but to make things more interesting during the polish phase of the game, we add this variable as a "static" variable to the `paint_game()`-function. A static variable exists outside of the scope of a function so it keeps its value even after leaving or reentering the function. We are setting this variable to -1 here to signal a non-valid value:
 ```python
 def set_game_mode(mode):
     global game_mode
     game_mode = mode
     paint_game.wait_counter = -1
 ```
-
-
+Here is our paint function which is very straight forward: just print the text of the highscore list:
 ```python
 def paint_highscore():
     print_at("qix KICKERS", (84, 60), color[WHITE], center_flags=CENTER_X, anti_aliasing=0, use_font=FONT_LARGE)
@@ -225,6 +226,7 @@ def paint_highscore():
         print_at(str(pts), (100-dim[0]/X_SCALE, (109 + index * 7)), color[YELLOW], center_flags=0x00, anti_aliasing=0)
         print_at(str(initials), (168, (109 + index * 7) ), color[YELLOW], center_flags=0x00, anti_aliasing=0)
 ```
+in `paint_game()` we are now utilizing the `paint_game.wait_counter` variable to measure the in-game time to wait 2.5 sec and then switch between game over and highscore, note that the static variable will always be resetted to -1 in `set_game_mode`:
 ```python
 def paint_game():
     [...]
@@ -246,9 +248,10 @@ def paint_game():
         if (frame_counter - paint_game.wait_counter) > 2.5 * TPS:
             set_game_mode(GM_GAMEOVER)    
 ```
-
+And that is all! This was a very small addition but it gives us now a more active game over scenario.
 ## implementing highscore entryscreen and load/initialize and save highscore table via json
-[(Diff view)](/YogaSurfTech/pyqix/commit/76a79ae3e2bdb0cb1bc64bcf0a00e9e7db9900db)
+While displaying the highscore table is was a nice addition, we cannot enter it even if we reach a high enough score, which is pretty demotivating, so we will finish the day with implementing the entry screen after the game is over and loading and string the highscore table to motivate you to measure yourself with friends
+[(Diff view)](/YogaSurfTech/pyqix/commit/cf86a94b8d20e1db117c4e145459a4900a9ea11e):
 ```python
 import json
 [...]
