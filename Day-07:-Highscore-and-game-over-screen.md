@@ -250,8 +250,10 @@ def paint_game():
 ```
 And that is all! This was a very small addition but it gives us now a more active game over scenario.
 ## implementing highscore entryscreen and load/initialize and save highscore table via json
-While displaying the highscore table is was a nice addition, we cannot enter it even if we reach a high enough score, which is pretty demotivating, so we will finish the day with implementing the entry screen after the game is over and loading and string the highscore table to motivate you to measure yourself with friends
-[(Diff view)](/YogaSurfTech/pyqix/commit/cf86a94b8d20e1db117c4e145459a4900a9ea11e):
+While displaying the highscore table is was a nice addition, we cannot enter it even if we reach a high enough score, which is pretty demotivating, so we will finish the day with implementing the entry screen after the game is over and loading and string the highscore table to motivate you to measure yourself with friends. Today we add a complete new game mode with a separate handling of inputs, displaying and also storing the high score list 
+[(Diff view)](/YogaSurfTech/pyqix/commit/d93aab62ec7924651d008f945b3385ecab932ed6):
+For reading and storing data from and to disk the most flexible format is json. The library will help us greatly and makes reading and storing the high score table a 2 liner. We define the new game mode and define the filename,  a string with three chars to store user input, the current character index, the list of characters to loop through and a variable to store the current user input. 
+We also introduce three new booleans for signaling the moment the user hits one of the buttons we use for controlling the high score entry.
 ```python
 import json
 [...]
@@ -265,7 +267,7 @@ entry_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ 012345789<."
 entry_accumulator = 0
 trigger_up = trigger_down = trigger_fast = fire_slow = fire_fast = up = down = left = right = False
 ```
-
+The paint method is straight forward: we paint the highscore and add three lines of instructions and then we paint the current user input:
 ```python
 def paint_highscore_entry():
     paint_highscore()
@@ -274,17 +276,12 @@ def paint_highscore_entry():
     print_at("PRESS FAST TO ENTER", (66, 226))
     print_at(new_highscore_entry, (116, 196), color[WHITE], use_font=FONT_LARGE)
 ```
-
+We link the new game mode to be set after game over screen is and then we check if the player earned an entry and calls the `paint_highscore_entry()`-function, otherwise the state is directly changed to display the highscore.
 ```python
 def paint_game():
     [...]
     if game_mode == GM_GAMEOVER:
-        if paint_game.wait_counter == -1:
-            paint_game.wait_counter = frame_counter
-        paint_playfield()
-        print_at("CREDITS", (0, 22), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        print_at("%02i" % credit, (0, 29), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        hal_blt(game_over, game_over_coord)
+        [...]
         if (frame_counter - paint_game.wait_counter) > 2.5 * TPS:
             reset_playfield(current_player)
             set_game_mode(GM_HIGHSCORE_ENTRY)
@@ -295,7 +292,7 @@ def paint_game():
         else:
             set_game_mode(GM_HIGHSCORE)
 ```
-
+Here we handle the userinput: up for moving to the next letter, down the previous one and fast for setting the letter and moving to the next. If three letters are given the Entry is inserted into the `highscore` list and saved to disk with the usage of the json module. After this the game state is set to showing the high score list.
 ```python
 def handle_movement():
     global path_mode, is_dead, dead_counter, dead_count_dir,\
@@ -322,10 +319,8 @@ def handle_movement():
                             highscore = highscore[:10]
                             new_highscore_entry = "..."
                             points[current_player] = 0
-                            fp = open(highscore_file, "w")
-                            json.dump(highscore, fp)
-                            fp.close()
-
+                            with open(highscore_file, "w") as fp:
+                                json.dump(highscore, fp)
                             break
                     set_game_mode(GM_HIGHSCORE)
             current_char = new_highscore_entry[entry_index]
@@ -336,7 +331,7 @@ def handle_movement():
             new_highscore_entry = ''.join(lst_entry)
     [...]
 ```
-
+we reset the trigger boolean variables in our reset() function:
 ```python
 def reset():
     global current_player, credit, player_lives, player_coords, move_mode, fuse, max_qix, qix_coords, \
@@ -345,18 +340,20 @@ def reset():
     [...]
     trigger_up = trigger_down = trigger_fast = fire_slow = fire_fast = up = down = left = right = is_dead = False
 ```
-
+In our `init()`-function we search for the highscore file and load it. If anything happens (jayson corrupt, read/write error), we catch the eception and initialize the standard highscore list.
 ```python
 def init():
     global window_surface, screen, logo, fonts, game_over, active_live, inactive_live, \
         sprt_fuse, sprt_sparx, sprt_supersparx, highscore
     [...]
-    if os.path.exists(highscore_file):
-        fp = open(highscore_file, "r")
-        highscore = json.load(fp)
-        fp.close()
+if os.path.exists(highscore_file):
+        try:
+            with open(highscore_file) as fp:
+                highscore = json.load(fp)
+        except OSError:
+            highscore = [(30000, "QIX") for i in range(10)])
 ```
-
+in `press_key()` we set additional to our up, down or fast variables also the trigger variables to signal that a button was just pressed:
 ```python
 def press_key(key):
     global pressed_keys, left, right, up, down, fire_slow, fire_fast, trigger_up, trigger_down, trigger_fast, credit
@@ -369,8 +366,7 @@ def press_key(key):
     if key == pygame.K_LCTRL:
         fire_fast = trigger_fast = True
 ```
-
-
+After handling the movement we reset the trigger variables So a trigger event is only handled once. Otherwise the letters would run much too fast during the input.
 ```python
 def gameloop():  # https://dewitters.com/dewitters-gameloop/
     global frame_counter, trigger_up, trigger_down, trigger_fast
@@ -379,6 +375,6 @@ def gameloop():  # https://dewitters.com/dewitters-gameloop/
             trigger_up = trigger_down = trigger_fast = False
     [...]
 ```
-
+[See complete file here](/YogaSurfTech/pyqix/blob/d93aab62ec7924651d008f945b3385ecab932ed6/pyqix.py) 
 ## End result day 7
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_07.png?raw=true"/>
