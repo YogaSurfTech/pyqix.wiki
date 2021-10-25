@@ -1,5 +1,7 @@
 ## enable two player mode
-[(Diff view)](/YogaSurfTech/pyqix/commit/ef14f204e168f1b3f2cd0dc0c1a2c28a718e6c82)
+We prepared the whole game for two player mode and now, after finishing most of the other features, we can implement the last changes so the game is playable with two alternating players. The state of the qix and the playfield are stored for each player. So we need just to add swapping the player and modify some other details
+[(Diff view)](/YogaSurfTech/pyqix/commit/845abbdfa6f1ffac8677a5e44d0f79baf0b17516):
+First, we add in revive_player that we change the current_player variable:
 ```python
 def revive_player():
     global dead_count_dir, player_coords, players_path, player_lives, current_player
@@ -16,7 +18,7 @@ def revive_player():
         current_player = (current_player + 1) % max_player  # switch back to current player for correct playfield
         set_game_mode(GM_GAMEOVER)
 ```
-
+in our `reset()`-function we add the number of players the game should start with. This is then stored in `max_player`:
 ```python
 def reset(num_player):
     global current_player, credit, player_lives, player_coords, move_mode, fuse, max_qix, qix_coords, \
@@ -29,7 +31,7 @@ def reset(num_player):
         init_qix(index)
         reset_sparx(index)
 ```
-
+Last change is to set the correct number in `reset()`
 ```python
 def release_key(key):
     [...]
@@ -40,10 +42,10 @@ def release_key(key):
         if credit > 1:
             reset(2)
 ```
-
-
+That is all we need to make the game playable with two players. Invite a friend and compete against Qix.
 ## enable level progression
-[(Diff view)](/YogaSurfTech/pyqix/commit/f5fe616d034a54d5ff8bd739da3e090927a799ce)
+Until now the game does not support any levels, you can just try to fill up the playfield, but you can not succeed. This we will change now. So after filling 75% or more, the level will be cleared and a new round starts
+[(Diff view)](/YogaSurfTech/pyqix/commit/87514146540b8745ef92495d5018d94e30a2fcf9):
 ```python
 GM_LEVEL_ADVANCE = "advance"
 [...]
@@ -150,7 +152,7 @@ def reset(num_player):
 ```
 
 ## adding sound
-[(Diff view)](/YogaSurfTech/pyqix/commit/7c1ff22b1832c0238e0e8bb91d0b7c4b07bbdd87)
+[(Diff view)](/YogaSurfTech/pyqix/commit/c14c7a2c8d5c3b886bd4afc08c65c3832eab99fe)
 
 ```python
 sfx_samples = {}
@@ -248,7 +250,7 @@ def play_sound(sfx_name, repeat=-1):
 ```
 
 ## implementing slow poly filler
-[(Diff view)](/YogaSurfTech/pyqix/commit/cc9b12757ddbfb1e9d31b77a01ae086420809b10)
+[(Diff view)](/YogaSurfTech/pyqix/commit/c1bf21d0646fc0b895d7ef5fa7278d7074b4a130)
 ```python
 GM_FILL = "fill_poly"
 [...]
@@ -473,8 +475,6 @@ reset(num_player):
     enter_fill_poly.old_mode = GM_GAME
 ```
 
-
-```python
-```
+[See complete file here](/YogaSurfTech/pyqix/blob/c1bf21d0646fc0b895d7ef5fa7278d7074b4a130/pyqix.py) 
 ## End result day 8
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_08.png?raw=true"/>
