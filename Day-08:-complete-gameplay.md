@@ -44,8 +44,10 @@ def release_key(key):
 ```
 That is all we need to make the game playable with two players. Invite a friend and compete against Qix.
 ## enable level progression
-Until now the game does not support any levels, you can just try to fill up the playfield, but you can not succeed. This we will change now. So after filling 75% or more, the level will be cleared and a new round starts
+Until now the game does not support any levels, you can just try to fill up the playfield, but you can not succeed. This we will change now. So after filling 75% or more, the level will be cleared and a new round starts. In between the levels is a separate screen calculating and displaying the bonus (if you exceed 75%). Afterwards the game starts a new Level. From the 3rd level you have to deal with 2 Qix but you can shorten the level by separating them
 [(Diff view)](/YogaSurfTech/pyqix/commit/87514146540b8745ef92495d5018d94e30a2fcf9):
+
+So we introduce a new game mode, a variable to store each players claimed area, the current level the players are in and the percentage needed for completing a level (you can set it to `15`, to test this commit):
 ```python
 GM_LEVEL_ADVANCE = "advance"
 [...]
@@ -55,21 +57,21 @@ level = [1, 1] # current level
 [...]
 percentage_needed = 75
 ```
-
+The reset_sparx function will now be modified by setting the speed in relation to the level: every 4 Levels we increase the speed by 1:
 ```python
 def reset_sparx(index_player, player_pos=None):
     [...]
-    all_sparx = [[x1, y1, -1.0 * (1 + level[current_player] // 4), 0, False, [], []],
-                 [x1, y1,  1.0 * (1 + level[current_player] // 4), 0, False, [], []]]
+    all_sparx = [[x1, y1, -1.0 * (1 + level[index_player] // 4), 0, False, [], []],
+                 [x1, y1,  1.0 * (1 + level[index_player] // 4), 0, False, [], []]]
 ```
-
+We are printing out the current claimed area and the percentage needed, instead of hardcoded values:
 ```python
 def paint_claimed_and_lives():
     [...]
     print_at(str(area_poly[current_player]) + "%  "+str(percentage_needed)+"%", (0, 29),
              txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
 ```
-
+in `paint_game()`-function we add a section for our new game mode. It basically just calculates the bonus and prints a message and waits 230 frames, after this it adds the bonus, resets the level(see implementation below) and sets the game mode back to `GM_GAME`:
 ```python
 def paint_game():
     [...]
@@ -95,7 +97,7 @@ def paint_game():
             set_game_mode(GM_GAME)
             init_level(current_player)
 ```
-
+In move_player we need to check on splitting the polygon if in every half is a Qix located. If so, we need to set the game mode to `GM_LEVEL_ADVANCE`. Also we need to set our variable `area_poly` to the correct value and check if we accumulated equal or more than the threshold:
 ```python
 def move_player(movement):
     [...]
@@ -121,7 +123,7 @@ def move_player(movement):
                     level[current_player] += 1
                     set_game_mode(GM_LEVEL_ADVANCE)
 ```
-
+As we have to re-initialize our levels now we create a new function `init_level()`. Which needs to be called before each level starts:
 ```python
 def init_level(index_player):
     global playfield, old_polys, old_poly_colors, players_path, max_qix, area_poly, dead_counter, move_mode, \
@@ -135,7 +137,7 @@ def init_level(index_player):
         max_qix[index_player] = 2
         init_qix(index_player=index_player)
 ```
-
+We are calling now the `init_level()` function in our `reset()`-function to initialize the complete level.
 ```python
 def reset(num_player):
     global current_player, credit, player_lives, move_mode, fuse, max_qix, qix_coords, \
