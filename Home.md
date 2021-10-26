@@ -10,9 +10,11 @@ https://archive.org/details/arcade_qix). It was released by TAITO on October 18,
 In qix you control a diamond-shaped marker (Stix)  that initially moves along the edges of the playfield. Holding down one of the draw buttons allows the marker to draw a line in unclaimed territory in an attempt to create a closed shape. A captured area is filled with color. To complete a level, the player must claim a 75% percentage of the playfield. 
 
 There are 3 opponents: 
-* qix, a bunch of lines flying randomly inside the playfield. If it touches the path of the player on unclaimed territory, player dies
-* sparx, patrolling the playfield
-* fuse, an opponent following the player on unclaimed territory, if he pauses to long
+* **Qix**, a bunch of lines flying randomly inside the playfield. If it touches the path of the player on unclaimed territory, player dies
+* **Sparx**, patrolling the playfield
+* **Fuse**, an opponent following the player on unclaimed territory, if he pauses to long
+
+<img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_10.png?raw=true" width="512"/>
 
 ## Original algorithms used?
 Interestingly we need to fully reinvent the game mechanics as the original approach was bitmap/memory based but a modern approach should be vector based.
