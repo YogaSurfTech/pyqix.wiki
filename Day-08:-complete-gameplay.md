@@ -154,13 +154,14 @@ def reset(num_player):
 ```
 
 ## adding sound
-[(Diff view)](/YogaSurfTech/pyqix/commit/c14c7a2c8d5c3b886bd4afc08c65c3832eab99fe)
-
+This commit adds a very important missing piece to our game: Sound. Actually I just sampled the sound from a MAME session, but the real implementation is more complicated as 1981 .wav, .mp3 or .ogg was not even invented and memory and proessing speed was low. So games usually synthesized their sounds out of primitive waveforms with the help of simple oscillators. However Due too time and effort restrictions I could not reinvent the complete synthesized methodology (This would be an interesting side project!), so I just recorded the sounds
+[(Diff view)](/YogaSurfTech/pyqix/commit/c14c7a2c8d5c3b886bd4afc08c65c3832eab99fe):
+We store our sound samples in a dictionary. A dictionary is similar to a list, but you do not use numerical indexes to access the elements, but give keys on adding elements. These keys are in our case just the sample names. We need to keep track, which sample is currently playing so we have a string for this as well:
 ```python
 sfx_samples = {}
 sfx_current_playing = ""  # type: str
 ```
-
+Now we add during the important places in the game a call to `play_sound()` here for example when a new level starts and stop the sound on game over:
 ```python
 def paint_game():
     [...]
@@ -171,7 +172,7 @@ def paint_game():
     [...]
     play_sound('')
 ```
-
+On reviving the player we play a specific sound (the 0-parameter means "no looping" of the sound):
 ```python
 def revive_player():
     [...]
@@ -180,19 +181,19 @@ def revive_player():
         reset_player_pos()
         play_sound("spawn", 0)
 ```
-
+Obviously killing the player will play a sound as well:
 ```python
 def kill_player(qix_kill):
     [...]
     play_sound("kill", 0)
 ```
-
+The fuse has a distinct sound playing during movement or when player stops movement during roaming:
 ```python
 def move_fuse():
     if move_mode[0] != MM_GRID:  # handle fuse movement
         play_sound('fuse')
 ```
-
+we switch off sound if player finishes a level:
 ```python
 def move_player(movement):
     [...]
@@ -201,7 +202,7 @@ def move_player(movement):
                     set_game_mode(GM_LEVEL_ADVANCE)
                     play_sound('', -1)
 ```
-
+We start background sound if player is not dead anymore and during roaming, if the fuse is not active (player moves):
 ```python
 def handle_movement():
     [...]
@@ -218,19 +219,19 @@ def handle_movement():
                     else:
                         play_sound("background")
 ```
-
+We stop the music on entering the level..
 ``` python
 def init_level(index_player):
     [...]
     play_sound('')
 ```
-
+..and play the spawn sound on reseting the game:
 ```python
 def reset(num_player):
     [...]
     play_sound('spawn')
 ```
-
+In our `init()`-function we load the 7 sounds and add them to our dictionary:
 ```python
 def init():
     global window_surface, screen, logo, fonts, game_over, active_live, inactive_live, player_lives, player_coords,\
@@ -239,7 +240,7 @@ def init():
     for name in ["background", "fuse", "fill_fast", "fill_slow", "kill", "spawn", "win"]:
         sfx_samples[name] = pygame.mixer.Sound(os.path.join('data', 'sfx', 'qix_' + name + '.wav'))
 ```
-
+Here is our `play_sound()`-function. It checks if the current sound is the same than the requested (nothing to be done), then it stops the current playing sound sets the variable `sfx_current_playing` to the requested sound name and starts to play the sound:
 ```python
 def play_sound(sfx_name, repeat=-1):
     global sfx_current_playing
@@ -250,9 +251,11 @@ def play_sound(sfx_name, repeat=-1):
         if sfx_current_playing != '':
             sfx_samples[sfx_current_playing].play(repeat)
 ```
-
+That is all. Now we should hear the (strange) noise which resembles the soundscape of Qix!
 ## implementing slow poly filler
-[(Diff view)](/YogaSurfTech/pyqix/commit/c1bf21d0646fc0b895d7ef5fa7278d7074b4a130)
+Until now we used the polyfiller to instantious create the claimed areas. However the original Qix ran on a machine so slow, it was not able to fill polygons in so short time that it was not recognizable. This means now we need to write our own poly-fill routine, if we want to stay true to the original. This is more or less a question  of how far you want to be faithful: the game totally works without the slow poly-fill routine as well, but the game "freezes" a moment when a new polygon needs to be filled, which is more or less the only time, the player can shortly relax, so from a gameplay perspective this is maybe a not so unimportant detail. Also maybe you need to analyze in a future game some area a polygon is covering. Then a poly-fill algorithm could be handy
+[(Diff view)](/YogaSurfTech/pyqix/commit/c1bf21d0646fc0b895d7ef5fa7278d7074b4a130):
+The moment the polygon is filled we set a new game mode. We also define how fast the polys are filled, and some more global variables for counting the already drawn pixels and a structure called `buckets` which keeps a list of separate parts of the polygon:
 ```python
 GM_FILL = "fill_poly"
 [...]
@@ -264,7 +267,7 @@ buckets = []
 [...]
 freeze_time = 0
 ```
-
+The Poly-fill algorithm can only fill Axis aligned polygons, to make this not too complicated. We first scan the new polygon from left to right and seperate the polygon into a list of rectangles. This is done by separating the polygons vertical and horizontal lines and then sort these lines according x and y coordinates. We then trace vertical lines and register where they intersect the lines of the polygon and record the length and width of this segment. These segemnts are then returned and stored in the `buckets` variable:
 ```python
 def init_stepwise_poly(arg_poly):
     """ initialized the data structure to fill the polygon one part at a time
@@ -332,7 +335,7 @@ def init_stepwise_poly(arg_poly):
             already_visited.add(x_start)
     return retval
 ```
-
+The paint method unpacks the buckets and maintained the list of already painted pixels and paints all finished buckets with a standard polyfill and the current bucket as far as increment is supplying it. The method returns `True` if all pixels are painted:
 ```python
 def paint_stepwise_poly(arg_buckets, increment):
     """ Paints the poly only until increment (no of pixels)
@@ -364,7 +367,7 @@ def paint_stepwise_poly(arg_buckets, increment):
                 break
     return increment >= arg_buckets[-1]['total_pixel_count'] - 1
 ```
-
+We add the paint method for our new game mode, we call the `paint_stepwise_poly()`-function each frame until it returns `True`, then we are calling `exit_poly_fill`
 ```python
 def paint_game():
     [...]
@@ -384,7 +387,7 @@ def paint_game():
         paint_player()
         paint_qix()
 ```
-
+This method is a part cut-out of the move_player routine. Check that a big part of the player_move method ends up  here now. 
 ```python
 def enter_fill_poly(candidate):
     global game_mode, move_mode, pixel_amount, playfield, split_poly, buckets, poly_fill_color_index, \
@@ -409,8 +412,8 @@ def enter_fill_poly(candidate):
     poly_fill_color_index = CYAN
     pixel_amount = 0
     sfx_name = 'fill_fast'
-    # 3rd: check for fill color (path_mode stays until MM_FILL ends)
-    if path_mode == MM_SPEED_SLOW:
+    # 3rd: check for fill color (move_mode[1] stays until MM_FILL ends)
+    if move_mode[1] == MM_SPEED_SLOW:
         poly_fill_color_index = DARKRED
         sfx_name = 'fill_slow'
     enter_fill_poly.old_mode = getattr(enter_fill_poly, 'old_mode', game_mode)
@@ -420,7 +423,7 @@ def enter_fill_poly(candidate):
     play_sound(sfx_name, -1)
     return candidate
 ```
-
+When the polygon fill is finished this method cleans up the global variables, sets the game_mode back to the stored one, calculates scores and claimed area:
 ```python
 exit_poly_fill():
     global points, area_poly, path_mode, players_path
@@ -452,14 +455,13 @@ exit_poly_fill():
     else:
         play_sound('background', -1)
 ```
-
+everything regarding playfield splitting is now moved into the new function `enter_fill_poly()`. Please consult the diff for the details: 
 ```python
 def move_player(movement):
     [...]
     candidate = enter_fill_poly(candidate)
 ```
-
-
+The game stops for a moment _before_ starting the filling of the polygon. This is controlled by our variable `freeze_time`, afterwards we are increasing the `pixel_amount` until the whole polygon is filled:
 ```python
 def handle_movement():
     global path_mode, is_dead, dead_counter, dead_count_dir, pixel_amount, \
@@ -469,14 +471,13 @@ def handle_movement():
         if get_time() > freeze_time:
             pixel_amount += current_poly_fillrate
 ```
-
-
+We initially set the old game mode to `GM_GAME` so that this status is restored after the polygon is filled. This is an important detail for the changes we make tomorrow..
 ```python
 reset(num_player):
     [...]
     enter_fill_poly.old_mode = GM_GAME
 ```
-
-[See complete file here](/YogaSurfTech/pyqix/blob/c1bf21d0646fc0b895d7ef5fa7278d7074b4a130/pyqix.py) 
+[See complete file here](/YogaSurfTech/pyqix/blob/c1bf21d0646fc0b895d7ef5fa7278d7074b4a130/pyqix.py). So after 2 further days the game is now much more playable. Congratulations!
+Tomorrow we will implement a huge add-on which is still missing but is vital for every arcade game: the **attract mode**!
 ## End result day 8
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_08.png?raw=true"/>
