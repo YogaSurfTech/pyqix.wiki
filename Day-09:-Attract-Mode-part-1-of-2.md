@@ -404,10 +404,104 @@ def init():
         attract_script = fp.readlines()
     init_attractmode()
 ```
-Now our attract mode displays the copyright message, waits 4 seconds then clears the screan by wiping up and displays the high score table. You can modify the attract_script and it displays other messages, more messages can wipe the screen faster, slower or from other directions without changing _any_ line of python code. So now we add more commands to make the attrat mode more interesting.
+Now our attract mode displays the copyright message, waits 4 seconds then clears the screen by wiping up and displays the high score table. You can modify the attract_script and it displays other messages, more messages, you can wipe the screen faster, slower or from other directions without changing _any_ line of python code. To make the attrat mode more interesting,  we add more commands in the next commit.
 ## adding script commands for first part:
-[(Diff view)](/YogaSurfTech/pyqix/commit/c78a30a249f31ca64021cedd2de98dea5bbb8845)
+In this commit we add 6 different commands to finish the first part of the attract mode. These commands are:
+* CLS (clear playfield)
+* DEL (removes text from screen)
+* FAST (roams Styx fast)
+* GO (moves Styx on playfield)
+* SLOW (roams Styx slow)
+* X (respawn)
+The mechanics are the same as we set them up before, we just add code for these new commands
+[(Diff view)](/YogaSurfTech/pyqix/commit/c78a30a249f31ca64021cedd2de98dea5bbb8845):
+We make a small modification that the player is not revived in attract mode as this usually is controlled by the script:
 ```python
+def death_anim():
+    [...]
+    if dead_counter > max_count and game_mode != GM_ATTRACT_MODE: # all lines out of the screen?
+```
+The DEL node will remove a `print_at` text from the `draw_buffer`. It checks all entries for function and the outputted text, so we can remove text from our output again.
+```python
+def read_del_node(regex_match):
+    text = regex_match.group(1)
+    for index in range(len(draw_buffer)):
+        t = draw_buffer[index]
+        if t is not None and len(t) == 3 and t[0] == text_attract and t[1] == text:
+            del draw_buffer[index]
+            break
+```
+This method converts a vector with x and y coordinates to a string describing the direction as text. We need this for the GO command:
+```python
+def get_direction(delta):
+    retval = ""
+    if delta[0] > 0:
+        retval = "right"
+    if delta[0] < 0:
+        retval = "left"
+    if delta[1] > 0:
+        retval = "down"
+    if delta[1] < 0:
+        retval = "up"
+    return retval
+```
+Here we read the `GO` command, which is also used for `FAST` and `SLOW` and which will instruct the attract mode to move the Styx to a certain place. So far only direct, perpendicular lines are supported. This will return the `move_styx()`-function which we will define below:
+```python
+def read_goto_node(regex_match):
+    global attract_sleep
+    speed = direction = None
+    mode = regex_match.group(1)
+    if mode == "SLOW":
+        speed = "slow"
+    if mode == "FAST":
+        speed = "fast"
+    vec_target = (int(regex_match.group(2)), int(regex_match.group(3)))
+    vec_delta = vector_sub(vec_target, player_coords[current_player])
+    direction = get_direction(vec_delta)
+    attract_sleep = True
+    return [move_styx, direction, speed, vec_target]
+```
+The `X` command (like in "x marks the spot") let the Styx spawn at the given position. It sets up the normal spawning process we implemented earlier and returns a sleep function for 1.5 sec. 
+```python
+def read_x_node(regex_match):
+    global dead_counter, dead_count_dir, is_dead, attract_sleep, move_mode
+    x = int(regex_match.group(1))
+    y = int(regex_match.group(2))
+    player_coords[current_player] = [x, y]
+    dead_counter = calc_max_exploding_line_steps()
+    dead_count_dir = -1
+    is_dead = True
+    play_sound('spawn')
+    element_visibility[VIS_STYX] = True
+    attract_sleep = True
+    move_mode[0] = MM_GRID
+    return [sleep, 1500]
+```
+This method is the implementation of the GO, FAST and SLOW commands. It "simulates" the pressing of the buttons so that the normal game logic will move the Styx. It then checks if the target was reached and switches of the buttons, sets the Styx to the position and returns `True` to deactivate itself from the `draw_buffer`:
+```python
+def move_styx(direction, speed, target):
+    global up, down, right, left, fire_slow, fire_fast, attract_sleep, player_coords
+    up = down = right = left = fire_slow = fire_fast = False
+    if speed == "fast":
+        fire_fast = True
+    if speed == "slow":
+        fire_slow = True
+    if direction == "up":
+        up = True
+    if direction == "down":
+        down = True
+    if direction == "left":
+        left = True
+    if direction == "right":
+        right = True
+    if get_direction(vector_sub(target, player_coords[current_player])) != direction or direction == "":
+        attract_sleep = False
+        up = down = right = left = fire_slow = fire_fast = False
+        player_coords[current_player] = target
+        return True
+    else:
+        attract_sleep = True
+        return False
 ```
 
 ```python
