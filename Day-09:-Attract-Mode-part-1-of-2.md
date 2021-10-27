@@ -413,8 +413,10 @@ In this commit we add 6 different commands to finish the first part of the attra
 * GO (moves Styx on playfield)
 * SLOW (roams Styx slow)
 * X (respawn)
+
 The mechanics are the same as we set them up before, we just add code for these new commands
 [(Diff view)](/YogaSurfTech/pyqix/commit/c78a30a249f31ca64021cedd2de98dea5bbb8845):
+
 We make a small modification that the player is not revived in attract mode as this usually is controlled by the script:
 ```python
 def death_anim():
@@ -503,22 +505,83 @@ def move_styx(direction, speed, target):
         attract_sleep = True
         return False
 ```
-
+Another small modification: we disable the adding of the bonus and the level advance during attract mode :
 ```python
+def exit_poly_fill():
+    [...]
+    if game_mode != GM_ATTRACT_MODE:
+        scores[current_player] += bonus
+    [...]
+    if area_poly[current_player] >= percentage_needed and game_mode != GM_ATTRACT_MODE:
+    [...]
 ```
-
+In revive_player we avoid the switch between player 1 and 2:
 ```python
+def revive_player():
+    [...]
+    if game_mode != GM_ATTRACT_MODE:
+        current_player = (current_player + 1) % max_player
 ```
-
+And here are our new token definition for our new commands. Note the different usage of the command flags in CLS or DEL all other commands are using `LEAVE_LOOP | ADD_TO_BUFFER` which means the attract script will pauseuntil the action is finished(in these cases the movement or revival of Styx):
 ```python
+def handle_attract_movement():
+    [...]
+    tokens = {
+        "TXT": (r'TXT,\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*-\s*\(\s*(\d+),\s*(\d+)\s*\),\s*"(.+)"',
+                read_text_node, ADD_TO_BUFFER),
+        "CLS": (r'', reset_playfield, DIRECT_CALL),
+        "DEL": (r'DEL,\s*\(\s*\"(.+?)\"\s*\)\.*', read_del_node, 0),
+        "GO": (r'(GO|FAST|SLOW),\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\.*', read_goto_node, LEAVE_LOOP | ADD_TO_BUFFER),
+        "SLOW": (r'(GO|FAST|SLOW),\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\.*', read_goto_node, LEAVE_LOOP | ADD_TO_BUFFER),
+        "FAST": (r'(GO|FAST|SLOW),\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\.*', read_goto_node, LEAVE_LOOP | ADD_TO_BUFFER),
+        "X": (r'X,\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\.*', read_x_node, LEAVE_LOOP | ADD_TO_BUFFER),  # returns a sleep cmd
+    [...]
 ```
-
+In `handle_movement()` we rearrange all if clauses as elif, as the game mode should be handled only once and the game mode for `GM_LEVEL_ADVANCE` is added to do nothing and the default is the usual game logic previous handled by `GM_GAME` but now the `GM_ATTRACT_MODE` is handled by this as well.
 ```python
+def handle_movement():
+    [...]
+    elif game_mode == GM_LEVEL_ADVANCE:
+        return
+    else:
+        if is_dead:
+    [...]
 ```
-
+We add a default parameter into reset_playfield to use the CLS method during attract mode. as the CLS will directly call reset_player() it cannot provide a parameter.
 ```python
+def reset_playfield(index_player=-1):
+    [...]
+    if index_player < 0:
+        index_player = current_player
+    [...]
 ```
+we just removed some unused global declarations which are not needed anymore as these are handled in `reset()`-function
+```python
+def init_level(index_player):
+    global playfield, old_polys, old_poly_colors, players_path, max_qix, area_poly, move_mode
+```
+we deactivate the background sound during attract mode:
+```python
+def play_sound(sfx_name, repeat=-1):
+    [...]
+    if sfx_name != 'background' or game_mode != GM_ATTRACT_MODE:
+        sfx_samples[sfx_current_playing].play(repeat)
+```
+The last two changes are to deactivate the Styx controls during attract mode, so that the user cannot interfere with the Styx: We just encapsulated the controls in this if clause:
+```python
+def press_key(key):
+    [...]
+    if game_mode != GM_ATTRACT_MODE:
+    [...]
 
-
+```
+And the same for `release_key()`:
+```python
+def release_key(key):
+    [...]
+    if game_mode != GM_ATTRACT_MODE:
+    [...]
+```
+[See complete file here](/YogaSurfTech/pyqix/blob/c78a30a249f31ca64021cedd2de98dea5bbb8845/pyqix.py). So now we have the first two parts of the attract mode finished, the claim tutorial and the highscore table. Tomorrow we will add the last two parts of the attract mode by adding the last commands for our scripting language.
 ## End result day 9
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_09.png?raw=true"/>
