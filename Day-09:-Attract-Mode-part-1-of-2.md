@@ -183,6 +183,8 @@ For example a `TXT` command in our script message will be displayed on screen. S
 * highscore
 
 [(Diff view)](/YogaSurfTech/pyqix/commit/2daf6106fa9bc0b4014611330a610a8095b79aad):
+The First thing we need to do is to import the **regular expression** module. Regular expressions ("RegEx") are a complete universe and I totally cannot explain it in any ways to do their importance justice. But on a first glimpse they seem like magic or total nonsense. But make no mistake: If you want to parse files you should use RegEx. They make parsing much simpler and dense: instead of a single line of Regex you may write hundred lines of error-prone, hard to read code parsing and splitting strings and try to make sense out of it and it will be slower than the super optimized RegEx engines.  So for learning regex you can use [https://regexone.com] and for building regex I usually use [https://regex101.com] as it shows you a very good analysis of your matches and groups.
+Then we have the filename of our attract script, the contents of it in `attract_script`, the `draw_buffer` keeping the state of our attract mode, the `attract_index` pointing to the last executed line of our attract_script and `attract_sleep` which signals the attract execution to wait for some events (see below how this works):
 ```python
 import re
 [...]
@@ -192,7 +194,12 @@ draw_buffer = []  # keeps the content of the screen for several frames
 attract_index = 0  # current line of processed attractmode script
 attract_sleep = False  # pause attract mode script until False
 ```
+This method is responsible for reading the commands of the script, line by line and converts them into function calls of our python program. It also shows you a very first step into _functional_programming_: the arguments of the function are: 
+* the current scriptline (a string)
+* a function to be called with the result of the regex parsing
+* the regex 
 
+This function then returns whatever the `funct` argument will return when it is called. Yes, you hear right: we give a function as an argument to another function and then call this argument. If the regex does not match, it just returns `None`.  What kind of functions are we supplying as second argument? The following functions, which will extract the script lines data from the regex result.
 ```python
 def extract_node(script_line, funct, regex):
     regex = re.compile(regex)
@@ -201,7 +208,12 @@ def extract_node(script_line, funct, regex):
         return funct(result)
     return None
 ```
+This is the first function to extract a `TXT`-command. 
 
+A RegEx is something like a wildcard matcher on steroids (even this is an unfair simplification). For example you may used in a CMD window a command like `dir *.exe` which will output all files in this directory ending with ".exe". A RegEx can do similar things but with multiple matches and types. For example see this RegEx: `r'sleep\s*(\d+).*'` it matches the string "sleep", 0 or more whitespaces and 1 or more *d*igits. As the digits are in brackets you can get the number in a "group" from the `regex_match` object. vakid examples would be "sleep 5",  "sleep100" or "sleep    1985". Nonmatching commands would be "Sleep 100"(uppercase S), "sllleeeepp 12" (does not start with sleep) or ""sleep x100" (after whitespaces must be digits).
+
+
+So after this super short and insufficient introduction into RegEx, the `read_text_node()`-function extracts the x and y coordinates and the string and returns a list of another function, `text_attract` and its arguments(`text, (x, y)`) as a list: 
 ```python
 def read_text_node(regex_match):
     x = int(regex_match.group(1))
@@ -209,7 +221,7 @@ def read_text_node(regex_match):
     text = regex_match.group(5)
     return [text_attract, text, (x, y)]
 ```
-
+here is the sleep node which RegEx expresion we saw above: we return the function sleep and the calculated time to wait: 
 ```python
 def read_sleep_node(regex_match):
     global attract_sleep
@@ -217,7 +229,7 @@ def read_sleep_node(regex_match):
     attract_sleep = True
     return [sleep, until]
 ```
-
+The next command is the wipe command responsible for clearing the screen by "wiping it from one side to the other it supports for directions and different speeds depending on the duration of the wipe:
 ```python
 def read_wipe_node(regex_match):
     direction = regex_match.group(1)
@@ -229,13 +241,13 @@ def read_wipe_node(regex_match):
         wipe_end = int(regex_match.groups()[7])
     return [paint_wipe, direction, duration * SKIP_TICKS, get_time(), wipe_start, wipe_end]
 ```
-
+Here is now the method we returned from our `read_text_node()`-function: It just prints a text at the given coordinates and returns `False`:
 ```python
 def text_attract(text, coords):
     print_at(text, coords, use_font=FONT_NORMAL)
     return False
 ```
-
+The sleep function was returned by our `read_sleep_node()`-function. This function checks if the given time is reached and sets the global variable `attract_sleep` to `True` and returns `True`, otherwise `False`
 ```python
 def sleep(until):
     global attract_sleep
@@ -244,7 +256,7 @@ def sleep(until):
         return True
     return False
 ```
-
+The `paint_attract_mode()`-function gets a major overhaul: First it declares the `draw_buffer` global, so it modifies it. Then it paints the normal game elements(, if visible) and then it iterates through the elements in `draw_buffer` (these are the list objects we created in our functions above) and calls them. If the called function returns `True`, its index will be stored in the list `remove_indexes` and after all `draw_buffer` entries are called we reverse the list `remove_indexes` and  remove the entries from the `draw_buffer`. So our functions are controlling if they want to be removed from the attract mode. For example the `sleep()`-function will be called until the time is over then it will be removed from the `draw_buffer` and the global variable `attract_sleep` is set to `True`, continuing the parsing of the next comands:
 ```python
 def paint_attract_mode():
     global draw_buffer
@@ -268,7 +280,7 @@ def paint_attract_mode():
         for index in remove_indexes:
             del draw_buffer[index]
 ```
-
+here is the `paint_wipe()`-function, which will paint a growing black rectangle. If the rectangle covers the specified area, it returns `True` but it clears the `draw_buffer` before, effectively clearing the screen.
 ```python
 def paint_wipe(direction, duration, start_time, arg_start, arg_end, fullscreen=False):
     global attract_sleep, draw_buffer
@@ -302,7 +314,27 @@ def paint_wipe(direction, duration, start_time, arg_start, arg_end, fullscreen=F
     hal_draw_rect(rect[0], rect[1], color[BLACK])
     return retval
 ```
+Now we get to the method which binds all the previous functions together. Here happens the parsing of the attract mode script and the filling of the `draw_buffer`. Also we define our script language via a dictionary. Each entry of the dictionary consists of 
+* a RegEx extracting the needed parameters
+* a function to be called if the regex matches(either directly, directly via `draw_buffer`, or it is the function added as argument to `extract_node`)
+* a number of control flags giving more information about the nature of the command and how it should be processed.
 
+The first thing is the definition of the 4 control flags as constants which characterizes our script commands and how the parser should deal with it: 
+
+For example the command `high_score_table` does not need to be parsed further by a RegEx, as it does not have any parameters, so we can define this command as `DIRECT_TO_BUFFER` indicating that the function `paint_highscore` (which we already created 2 days ago) is just added to the `draw_buffer`. 
+
+`LEAVE_LOOP` means the parser will stop parsing new lines after this command, which is usually true for `sleep` and `wipe` command, as they perform some action which usually takes some time. So during this time the `attract_sleep` variable is set to `True` and controlled by any function (usually the last) in our `draw_buffer`
+
+`ADD_TO_BUFFER` means the return value of the function `extract_node` should be added to the `draw_buffer`
+
+`DIRECT_CALL` will directly executes the given function. A good example is `CLS` (implemented in next commit) for clearing the playfield. This command is executed immediately and will not put into the `draw_buffer`
+
+So our general procedure is now:
+1. check if `attract_sleep` is `False`(otherwise return)
+1. get the next script line
+1. check if it is parseable by checking every command in the dictionary `tokens`
+1. if token is found, deal with the script_line according to the control flags (add item directly to `draw_buffer`, call `extract_node`)
+1. if the `LEAVE_LOOP`control flag was set, leave this function otherwise restart from step 1
 ```python
 def handle_attract_movement():
     leave_loop = False
@@ -341,7 +373,7 @@ def handle_attract_movement():
             if leave_loop:
                 break
 ```
-
+This is a helper method, which tracks the ending of the script and re-initializes the attractmode again if the last line was reached. this allows the attract mode to loop endlessly.
 ```python
 def next_scriptline():
     global attract_index
@@ -351,24 +383,18 @@ def next_scriptline():
         init_attractmode()
     return script_line
 ```
-
+During the initialization we need to clear the `draw_buffer` and reset the two controlling variables `attract_index` and `attract_sleep` to their starting values:
 ```python
 def init_attractmode():
     global player_lives, scores, move_mode, max_qix, max_player, \
         attract_sleep, attract_index, element_visibility, element_movement, draw_buffer
     draw_buffer = []
-    max_player = 2
-    player_lives = [3, 3]
-    scores = [195654, 71280]
-	@@ -1589,13 +1732,15 @@ def init_attractmode():
-    move_mode = [MM_GRID, 0]
-    set_game_mode(GM_ATTRACT_MODE)
-    enter_fill_poly.old_mode = GM_ATTRACT_MODE
+    [...]
     attract_index = 0
     attract_sleep = False
     [...]
 ```
-
+In the init function we just add the commands to read the contents of the `attract_file` into `attract_script`
 ```python
 def init():
     global window_surface, screen, logo, fonts, game_over, active_live, inactive_live, player_lives, player_coords,\
@@ -378,8 +404,27 @@ def init():
         attract_script = fp.readlines()
     init_attractmode()
 ```
+Now our attract mode displays the copyright message, waits 4 seconds then clears the screan by wiping up and displays the high score table. You can modify the attract_script and it displays other messages, more messages can wipe the screen faster, slower or from other directions without changing _any_ line of python code. So now we add more commands to make the attrat mode more interesting.
 ## adding script commands for first part:
-[(Diff view)](/YogaSurfTech/pyqix/commit/8703647359c3bc1ab98d175cb304208ca36c7dd8)
+[(Diff view)](/YogaSurfTech/pyqix/commit/c78a30a249f31ca64021cedd2de98dea5bbb8845)
+```python
+```
+
+```python
+```
+
+```python
+```
+
+```python
+```
+
+```python
+```
+
+```python
+```
+
 
 ## End result day 9
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_09.png?raw=true"/>
