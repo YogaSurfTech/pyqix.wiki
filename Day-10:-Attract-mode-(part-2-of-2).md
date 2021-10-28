@@ -74,20 +74,20 @@ The last part is the most impressive one: a complete game prerecorded and perfor
 * move_qix remote control qix by coordinates from a  json file
 
 [(Diff view)](/YogaSurfTech/pyqix/commit/920661c9e97ca85a7df2f3f484eb7299b46026fd)
-
+To remote control ou qix we need to add some new global variables. This is first the `qix_rc`, containing the movement data of the qix, then `qix_rc_counter` which counts the frames the qix does not change its direction and then `qix_rc_index` which points to the current qix movement in `qix_rc`:
 ```python
 qix_rc = []  # remote control data for attractmode
 qix_rc_counter = 0
 qix_rc_index = 0
 ```
-
+Now we need to add in all qix-related -functions an if clause to check if the `qix_rc` is set:
 ```python
 def qix_change_color(index):
     [...]
     if qix_rc is not None:
         return qix_rc[qix_rc_index]["color"]
 ```
-
+Here we read the delivered json file and initialize the `qix_rc`. We also transform the colors from strings to colorvalues by a simple look-up  dictionary:
 ```python
 def read_qixroute_node(regex_match):
     retval = []  # (point1, v1, point2, v2, framecount, color)
@@ -102,11 +102,11 @@ def read_qixroute_node(regex_match):
     element_visibility[VIS_QIX] = element_movement[VIS_QIX] = True
     init_qix(index_player=current_player, remote_control=retval)
 ```
-
+The `kill_player()`-function sets a default to the qix_kill parameter to allow the script command to kill the Styx.
 ```python
 def kill_player(qix_kill=True):
 ```
-
+This method moves the qix with the data from `qix_rc`. It adds the current velocities from the data to the current positions and waits the given number of frames until its moves to the next data set by incrementing `qix_rc_index`
 ```python
 def qix_move_rc():
     global qix_rc_counter, qix_rc_index
@@ -123,7 +123,7 @@ def qix_move_rc():
             element_movement[VIS_QIX] = False  # disable move
     return [pt1[0], pt1[1], pt2[0], pt2[1]]
 ```
-
+Again, we branch here if the `qix_rc`is not `None`
 ```python
 def qix_move(q):
     [...]
@@ -131,7 +131,7 @@ def qix_move(q):
         return qix_move_rc()
     [...]
 ```
-
+The last two script commands: `KILL` will directly call the `kill_player()`-function and `move_qix` will read the given file and stores it into `qix_rc`. Both commands are not manipulating the `draw_buffer`
 ```python
 def handle_attract_movement():
     [...]
@@ -140,7 +140,7 @@ def handle_attract_movement():
     "move_qix": (r'move_qix\((.+)\)', read_qixroute_node, LEAVE_LOOP)
     [...]
 ```
-
+In the following  function we add the `qix_rc`-method to the qix initialization:
 ```python
 def init_qix(index_player=-1, remote_control=None):
     global qix_coords, qix_speed, qix_rc, qix_rc_counter, qix_rc_index
@@ -163,20 +163,21 @@ def init_qix(index_player=-1, remote_control=None):
                      qix_rc[0]["p2"][0], qix_rc[0]["p2"][1],
                      qix_rc[0]["color"]])
 ```
-
+And now we have a working Attract Mode! We are near to our goal. There is a last commit to make ourpygame project even more similar to the arcade and this is the wipe screen during game start and game over:
 ## add wipe on starting a new game or advancing a level
-[(Diff view)](/YogaSurfTech/pyqix/commit/dcdecddf6276b8c63cb9c43bbf4f8414e4c343f6)
-
+If you look closely you will recognize that the game does not directly start on pressing the start button, but there is a brief animation clearing the screen in a left to right wipe. As we already implemented the wipe function for our attract mode, this time we use this function in our game(while before we used our game functions in our attract mode)
+[(Diff view)](/YogaSurfTech/pyqix/commit/dcdecddf6276b8c63cb9c43bbf4f8414e4c343f6):
+We need a (last) global variable to signal that we want to start the game (after the wipe)
 ```python
 start_game_wipe = 0 # signaling a starting game during the wipe
 ```
-
+We are using a second _static_ variable like the `wait_counter` to have the start_time recorded for the wipe:
 ```python
 def set_game_mode(mode):
     [...]
     paint_game.wait_counter = paint_game.start_time = -1
 ```
-
+Into our `paint_wipe()`-function we add the call to reset the game after the wipe:
 ```python
 def paint_wipe(direction, duration, start_time, arg_start, arg_end, fullscreen=False):
     global attract_sleep, draw_buffer, start_game_wipe
@@ -186,28 +187,10 @@ def paint_wipe(direction, duration, start_time, arg_start, arg_end, fullscreen=F
             start_game_wipe = 0
     [...]
 ```
-
+The `paint_game()`-function has a big change but it adds basically only 3 lines with setting the `paint_game.start_time` and calling the `paint_wipe()`-function with custom parameters(please consult the diff, as I have shorten the changes here for brevity):
 ```python
 def paint_game():
-    hal_blt(logo, (24, 16))
-    paint_score()
-    if game_mode == GM_FILL:
-        fill_finished = paint_stepwise_poly(buckets, pixel_amount)
-        draw_list(split_poly, color[GREY])
-        if fill_finished:
-            exit_poly_fill()
-    paint_playfield()
-    if game_mode == GM_GAME or game_mode == GM_FILL:
-        if enter_fill_poly.old_mode == GM_GAME:
-            paint_claimed_and_lives()
-        paint_sparx()
-        paint_playerpath()
-        paint_player()
-        paint_qix()
-    if GM_ATTRACT_MODE in [game_mode, enter_fill_poly.old_mode]:
-        print_at("CREDITS", (0, 22), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        print_at("%02i" % credit, (0, 29), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        paint_attract_mode()
+    [...]
     if game_mode == GM_LEVEL_ADVANCE:
         if paint_game.wait_counter == -1:  # waits for the wipe
             paint_game.wait_counter = frame_counter
@@ -220,16 +203,7 @@ def paint_game():
                 reset_playfield(current_player)
         else:
             paint_playfield()
-            bonus = (area_poly[current_player] - percentage_needed) * 1000
-            if bonus < 0:
-                bonus = 0
-            print_at("PERCENTAGE", (80, 90))
-            print_at("THRESHOLD", (80, 100))
-            print_at("BONUS", (80, 110))
-            print_at(str(area_poly[current_player]) + "%", (157, 90))
-            print_at(str(percentage_needed) + "%", (157, 100))
-            print_at(str(area_poly[current_player] - percentage_needed) + " X 1000", (157, 110))
-            print_at(str(bonus), (115, 130))
+            [...]
             if frames > 230:
                 if paint_game.start_time == -1:
                     paint_game.start_time = get_time()
@@ -239,46 +213,29 @@ def paint_game():
                     init_level(current_player)
                     play_sound('background')
     if game_mode == GM_GAMEOVER:
-        if paint_game.wait_counter == -1:
-            paint_game.wait_counter = frame_counter
-        paint_playfield()
-        print_at("CREDITS", (0, 22), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        print_at("%02i" % credit, (0, 29), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        hal_blt(game_over, game_over_coord)
-        play_sound('')
+        [...]
         if (frame_counter - paint_game.wait_counter) > 2.5 * TPS:
             if paint_game.start_time == -1:
                 paint_game.start_time = get_time()
             if paint_wipe("right", 45 * SKIP_TICKS, paint_game.start_time, 0, 0):
                 reset_playfield(current_player)
                 set_game_mode(GM_HIGHSCORE_ENTRY)
-    if game_mode == GM_HIGHSCORE_ENTRY:
-        paint_claimed_and_lives()
-        if scores[current_player] > highscore[-1][0]:
-            paint_highscore_entry()
-        else:
-            set_game_mode(GM_HIGHSCORE)
+    [...]
     if game_mode == GM_HIGHSCORE:
-        paint_game.wait_counter = getattr(paint_game, 'wait_counter', -1)  # waits for the wipe
-        if paint_game.wait_counter == -1:
-            paint_game.wait_counter = frame_counter
-        paint_playfield()
-        print_at("CREDITS", (0, 22), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        print_at("%02i" % credit, (0, 29), txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-        paint_highscore()
+    [...]
         if (frame_counter - paint_game.wait_counter) > 2.5 * TPS:
             if paint_game.start_time == -1:
                 paint_game.start_time = get_time()
             if paint_wipe("up", 45 * SKIP_TICKS, paint_game.start_time, 0, 0):
                 init_attractmode()
 ```
-
+as soon as the `start_game_wipe` in not 0, we stop progressing in our attract script:
 ```python
 def handle_attract_movement():
     [...]
     if not attract_sleep and start_game_wipe == 0: # do not process more events if start_game_wipe was set
 ```
-
+This is the method to start the game: It stops movement from attract_mode and sets the `start_game_wipe` variable. Then it adds the paint_wipe to the `draw_buffer` to wipe away the attract mode:
 ```python
 def start_game_anim(player_count):
     global element_movement, start_game_wipe
@@ -286,7 +243,7 @@ def start_game_anim(player_count):
     start_game_wipe = player_count
     draw_buffer.append([paint_wipe, "right", 15 * SKIP_TICKS, get_time(), 0, 0, True])
 ```
-
+Last thing to do is to call the `start_game_anim()`-function if you press the start buttons:
 ```python
 def release_key(key):
     [...]
@@ -297,8 +254,7 @@ def release_key(key):
         if credit > 1 and game_mode == GM_ATTRACT_MODE:
             start_game_anim(2)
 ```
-
-
 ## End result day 10
 [See complete file here](/YogaSurfTech/pyqix/blob/dcdecddf6276b8c63cb9c43bbf4f8414e4c343f6/pyqix.py).
+Now the game is finished! Enjoy a game with friends, try to get beat the highscore and modify the project to your own wishes!
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_10.png?raw=true"/>
