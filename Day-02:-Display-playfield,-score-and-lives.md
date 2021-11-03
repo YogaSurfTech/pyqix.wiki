@@ -128,10 +128,10 @@ In `paint_score` you see the print_at method in action:
 def paint_score():
     print_at("%d  %s" % (highscore[0][0], highscore[0][1]), (0, 13),
              txt_color=color[YELLOW], center_flags=CENTER_X, anti_aliasing=0)
-    for score in range(max_player):      # paint score for both player
-        dim = print_at(str(points[score]), (0, 0), color[WHITE], center_flags=NO_BLIT, use_font=FONT_SCORE)
-        coords = (232 - dim[0] / X_SCALE, 16 + score * 11)
-        print_at(str(points[score]), coords, color[WHITE], use_font=FONT_SCORE)
+    for index in range(max_player):      # paint score for both player
+        dim = print_at(str(scores[index]), (0, 0), color[WHITE], center_flags=NO_BLIT, use_font=FONT_SCORE)
+        coords = (232 - dim[0] / X_SCALE, 16 + index * 11)
+        print_at(str(scores[index]), coords, color[WHITE], use_font=FONT_SCORE)
 ```
 Later there are different displays depending, if you started the game or not, Only on a started game the lives and claimed ratio is displayed. So we will create a second paint method. Here we are again using the `CENTER_X` feature to center the claimed and percentage text. Here we also display the live-icons. Qix shows you all lives as dark red, and highlights the current one as white:
 ```python
