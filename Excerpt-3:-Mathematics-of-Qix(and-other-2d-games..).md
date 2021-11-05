@@ -1,14 +1,24 @@
+For 2D-Games you need only simple mathand most of it has a geometrical representation. This is a very good opportunity to brush up your math skills. 
 ## Linear Algebra Part 1:
 
 ### a) Line - Line intersection:
+The most important and central topic is line intersection or better line-*segment* intersection. As usually you are operating in games with line segments with a beginning and an end and not very often with unlimited lines.
+A line segment is usually defined as the two points limiting the segment. We are calling them P0 and P1. To draw a line you usually interpolate between these two position with the delta vector `D1 = P1-P0`. The line segment is then defined as: 
+`P0 + t1 * D1` (for t between 0.0 and 1.0). 
+So if you have two linesegments you just need to check if they intersect:
+
+`V1 + t1 * D1 = V2 + t2 * D2`
+
+This looks like an equation with 2 variables but actually in 2D these are 2 equations:
 <pre>
-V2 + t2 * D2 = V1 + t1 * D1
 
 V2X + t2 * D2X = V1X + t1 * D1X
 V2Y + t2 * D2Y = V1Y + t1 * D1Y
-
+</pre>
+if one line is complete vertical you may need to use the x or y equation first:
+<pre>
 if (D1X!=0):
-t1 = (V2X + t2 * D2X - V1X) / D1X
+  t1 = (V2X + t2 * D2X - V1X) / D1X
 
 V2Y + t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y
       t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y - V2Y
@@ -26,20 +36,24 @@ V2Y + t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y
       t2 = (V1Y -V2Y)  +  V2X - V1X )/ c  QED..
 
 else:
-t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
-V2X + t2 * D2X = V1X + ( (V2Y + t2 * D2Y - V1Y) / D1Y ) * D1X
-      t2 * D2X = V1X + ( (V2Y + t2 * D2Y - V1Y) / D1Y ) * D1X - V2X
-      t2 * D2X = V1X + (  V2Y / D1Y + t2 * D2Y / D1Y - V1Y / D1Y ) * D1X - V2X
-      t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / D1Y * D1X)
-      t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / D1Y * D1X)
+  t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
+  V2X + t2 * D2X = V1X + ( (V2Y + t2 * D2Y - V1Y) / D1Y ) * D1X
+        t2 * D2X = V1X + ( (V2Y + t2 * D2Y - V1Y) / D1Y ) * D1X - V2X
+        t2 * D2X = V1X + (  V2Y / D1Y + t2 * D2Y / D1Y - V1Y / D1Y ) * D1X - V2X
+        t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / 
+D1Y * D1X)
+        t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / D1Y * D1X)
 
-      c = (D2X - D2Y / D1Y * D1X)
-      t2 = V1X / c + V2Y / D1Y * D1X / c - V1Y / D1Y * D1X / c - V2X / c
+        c = (D2X - D2Y / D1Y * D1X)
+        t2 = V1X / c + V2Y / D1Y * D1X / c - V1Y / D1Y * D1X / c - V2X / c
 
-t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
+  t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
 </pre>
+The lines intersect if `t1` and `t2` both are between 0.0 and 1.0.
+
 
 parallel lines(c = 0):
+
 p3 = p1 + t1 * d1
 t1 = p3 - p1 / d1
 t2 = p4 - p1 / d1
