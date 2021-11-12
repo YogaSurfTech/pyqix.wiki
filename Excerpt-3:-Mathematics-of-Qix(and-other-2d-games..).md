@@ -15,11 +15,13 @@ This looks like an equation with 2 variables but actually in 2D these are 2 equa
 V2X + t2 * D2X = V1X + t1 * D1X
 V2Y + t2 * D2Y = V1Y + t1 * D1Y
 </pre>
-if one line is complete vertical you may need to use the x or y equation first:
+if one line is complete horizontal(DY=0) or vertical(DX=0) you may need to use the D1X or respectively D1Y variable first:
 <pre>
 if (D1X!=0):
   t1 = (V2X + t2 * D2X - V1X) / D1X
-
+</pre>
+this t1 can now be inserted and we can resolve this equation to `t2`:
+<pre>
 V2Y + t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y
       t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y - V2Y
       t2 * D2Y = V1Y + (  V2X / D1X + t2 * D2X / D1X - V1X / D1X ) * D1Y - V2Y
@@ -30,11 +32,14 @@ V2Y + t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y
       t2 = V1Y / (D2Y - D2X / D1X * D1Y) + V2X / D1X * D1Y / (D2Y - D2X / D1X * D1Y) - V1X / D1X * D1Y / (D2Y - D2X / D1X * D1Y) - V2Y / (D2Y - D2X / D1X * D1Y)
 
       t2 = (V1Y - V2Y)  +  (V2X - V1X ) / D1X * D1Y / (D2Y - D2X / D1X * D1Y)
-
-
+</pre>
+The last term can be transformed into a more common form called the **determinant**:
+<pre>
       c = (D2Y - D2X / D1X * D1Y) <=>   D2Y*D1X - D2X*D1Y
       t2 = (V1Y -V2Y)  +  V2X - V1X )/ c  QED..
-
+</pre>
+here is just the second case it the line is not complete vertical:
+<pre>
 else:
   t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
   V2X + t2 * D2X = V1X + ( (V2Y + t2 * D2Y - V1Y) / D1Y ) * D1X
@@ -43,7 +48,9 @@ else:
         t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / 
 D1Y * D1X)
         t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / D1Y * D1X)
-
+</pre>
+Also here you can find the determinant at the end:
+<pre>
         c = (D2X - D2Y / D1Y * D1X)
         t2 = V1X / c + V2Y / D1Y * D1X / c - V1Y / D1Y * D1X / c - V2X / c
 
