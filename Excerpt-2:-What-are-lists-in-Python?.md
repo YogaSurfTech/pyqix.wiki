@@ -12,7 +12,7 @@ So we need a mechanism to group items together. These are **Lists**
 ## Lists, because sometimes a single item is not enough
 In older computer languages, like C, C++ BASIC, Java, etc. there is a data structure called **array**. Arrays are basically a fixed number of items. Just imagine it as a box of eggs: you buy 6 eggs in a box, the box can handle only 6 eggs _or less_. But what happens if you want to put 7 or more eggs into the box? In these older computer languages this leads to memory corruption and possible security holes. Therefore modern computer languages are using a data structure called **"List"**, which is an Array which grows on demand. But this growing feature comes with a cost: it takes sometimes time to make space for more elements. Luckily todays computers are so fast that for normal usecases this is not a serious topic in most cases, so developers are favoring lists over arrays and you are enouraged to use lists as well, especially as Python does not even offer an fixed-size array type.
 ### What is a list?
-A **list** in python is a _modifiable_ data structure to group same _or different_ items and be able to access them in arbitrary sequence. A good example is 2d-coordinates: They are belonging together so you can use a list to keep 2 numbers in 1 variable, neat!
+A **list** in Python is a _modifiable_ data structure to group same _or different_ items and be able to access them in arbitrary sequence. A good example is 2d-coordinates: They are belonging together so you can use a list to keep 2 numbers in 1 variable, neat!
 ### What is a tuple?
 Python knows tuples and lists and they are similar, but different, as you cannot _change_ the values inside a tuple.
 So if you want to change values inside a list, do not use a tuple:
@@ -25,7 +25,7 @@ list[0] = 2 # OK
 tuple[0]=2 # will not work!
 TypeError: 'tuple' object does not support item assignment
 ```
-Tuples are nice to just pack for a short moment multiple items together, for example a return value _and_ the error message, if a problem arose. While you usually need multiple calls to different functions (see Windows function [GetLastError()](https://docs.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-getlasterror)) for an example how far you can get into this rabbit hole. In python you can just return multiple, different items in a tuple. But apart from modification, tuples and lists can be treated very similar.
+Tuples are nice to just pack for a short moment multiple items together, for example a return value _and_ the error message, if a problem arose. While you usually need multiple calls to different functions (see Windows function [GetLastError()](https://docs.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-getlasterror) for an example, how far you can get into this rabbit hole). In Python you can just return multiple, different items in a tuple. But apart from modification, tuples and lists can be treated very similar.
 
 ### looping
 ```python
@@ -63,13 +63,15 @@ a[2].append("E")
 [['T', 'I', 'C'], ['T', 'A', 'C'], ['T', 'O', 'E']]
 ```
 ### slices
+A very nice feature in Python's List is the function to slice it. If you imagine the List as a long queue of "things" you can slice outt a new list by using an index with a colon and a second and even third operator:
 ```python
-a = ["Joseph Conrad", "Mary Shelley", "Herman Melville", "Walter Francis White"]
+a = ["Joseph Conrad", "Mary Shelley", "Herman Melville", "Walter Francis White", "Jules Verne"]
 print(a[2:])  # prints "['Herman Melville', 'Walter Francis White']"
-print(a[:2))  # prints "['Joseph Conrad', 'Mary Shelley']"
-print(a[1:3)) # prints "['Mary Shelley', 'Herman Melville']"
+print(a[:2])  # prints "['Joseph Conrad', 'Mary Shelley']"
+print(a[1:3]) # prints "['Mary Shelley', 'Herman Melville']"
+print(a[::2]) # prints "["Joseph Conrad", "Herman Melville", "Jules Verne"]"
 ```
-You can see that the start number is _inclusive_(it starts with that index), while the stop number is _exclusive_(it stops before this index)
+You can see that the start number is _inclusive_(it starts with that index, default is 0), while the stop number is _exclusive_(it stops before this index, default is last element) and the third argument is the "step-size", to step through the list(default is 1)
 ### list comprehensions
 Say you want to have a list with 10 entries each a tuple with a number from 30000 down to 21000 and the same string "QIX"
 ```python
@@ -81,12 +83,14 @@ the same with list comprehensions:
 ```python 
 highscore = [(30000-1000*i,"QIX") for i in range(10)]
 ```
+List comprehensions are just a shorter and more concise way to create a list. It makes your code more readable as you have definition and initialization in a single line.
 ### wrapping around
+If you use negative indexes, you can "wrap-around to the end of the list. 
 ```python
->>> a = ["Joseph Conrad", "Mary Shelley", "Herman Melville", "Walter Francis White"]
->>> print(a[-1])  # prints "Walter Francis White"
->>> print(a[-2])  # prints "Herman Melville"
->>> print(a[-5])
+>>> a = ["Joseph Conrad", "Mary Shelley", "Herman Melville", "Walter Francis White", "Jules Verne"]
+>>> print(a[-1])  # prints "Jules Verne"
+>>> print(a[-3])  # prints "Herman Melville"
+>>> print(a[-6])
 Traceback (most recent call last):
   File "<stdin>", line 1, in <module>
 IndexError: list index out of range
