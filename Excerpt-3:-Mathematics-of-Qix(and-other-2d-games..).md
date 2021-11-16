@@ -80,11 +80,15 @@ max(t1,t2)<=1.0
 c = sqrt(a^2+ b^2)
 
 ### b) Polygon hittest:
-	- Create outside point
-	- construct line between candidate and outside point
-	- count intersections between line and polygon
-	- if count is odd, your candidate is inside ==> Hit
-	- if count is equal your candidate is outside ==> no Hit
+
+- Create outside point
+- construct line between candidate and outside point
+- count intersections between line and polygon
+- if count is odd, your candidate is inside ==> Hit
+- if count is equal your candidate is outside ==> no Hit
+
+<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/polygon_hittest.svg" width="30%"/>
+
 
 ### c) Split polygon by a path
 
