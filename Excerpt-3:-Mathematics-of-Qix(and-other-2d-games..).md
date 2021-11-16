@@ -18,15 +18,15 @@ So if you have two linesegments you just need to check if they intersect:
 This looks like an equation with 2 variables but actually in 2D these are 2 equations:
 <pre>
 
-V2X + t2 * D2X = V1X + t1 * D1X
-V2Y + t2 * D2Y = V1Y + t1 * D1Y
+(I):  V2X + t2 * D2X = V1X + t1 * D1X
+(II): V2Y + t2 * D2Y = V1Y + t1 * D1Y
 </pre>
-if one line is complete horizontal(DY=0) or vertical(DX=0) you may need to use the D1X or respectively D1Y variable first:
+if one line is complete horizontal(DY=0) or vertical(DX=0) you have to use eq. I or eq. II first:
 <pre>
 if (D1X!=0):
   t1 = (V2X + t2 * D2X - V1X) / D1X
 </pre>
-this t1 can now be inserted and we can resolve this equation to `t2`:
+this `t1` can now be inserted and we can resolve this equation to `t2`:
 <pre>
 V2Y + t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y
       t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y - V2Y
