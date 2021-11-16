@@ -3,8 +3,14 @@ For 2D-Games you need only simple mathand most of it has a geometrical represent
 
 ### a) Line - Line intersection:
 The most important and central topic is line intersection or better line-*segment* intersection. As usually you are operating in games with line segments with a beginning and an end and not very often with unlimited lines.
+
+<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/lineseg_intersect.svg" width="50%"/>
+
 A line segment is usually defined as the two points limiting the segment. We are calling them P0 and P1. To draw a line you usually interpolate between these two position with the delta vector `D1 = P1-P0`. The line segment is then defined as: 
 `P0 + t1 * D1` (for t between 0.0 and 1.0). 
+
+<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/lineseg_intersect2.svg" width="50%"/>
+
 So if you have two linesegments you just need to check if they intersect:
 
 `V1 + t1 * D1 = V2 + t2 * D2`
@@ -68,6 +74,9 @@ min(t1,t2)>=0.0
 max(t1,t2)<=1.0
 
 ### a2) line length: Pythagoras:
+
+<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/pythagoras.svg" width="30%"/>
+
 c = sqrt(a^2+ b^2)
 
 ### b) Polygon hittest:
