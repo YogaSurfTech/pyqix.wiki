@@ -73,13 +73,13 @@ t2 = p4 - p1 / d1
 min(t1,t2)>=0.0
 max(t1,t2)<=1.0
 
-### a2) line length: Pythagoras:
+### b) line length: Pythagoras:
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/pythagoras.svg" width="30%"/>
 
 c = sqrt(a^2+ b^2)
 
-### b) Polygon hittest:
+### c) Polygon hittest:
 
 - Create outside point
 - construct line between candidate and outside point
@@ -90,16 +90,16 @@ c = sqrt(a^2+ b^2)
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/polygon_hittest.svg" width="30%"/>
 
 
-### c) Split polygon by a path
+### d) Split polygon by a path
 
 orientation is important(see d))!
 
 no double vertexes(line_intersect will crash!)!
 
-### d) Cross product(orientation of a path):
+### e) Cross product(orientation of a path):
 
 ## Linear Algebra Part 2
-### e) Area of a Polygon
+### f) Area of a Polygon
   1. Crossproduct as area of vector parallelogram
     A x B = |A| * |B| * sin(a)  (a=angle between vectors)
     A x B = - (B x A)
@@ -107,6 +107,12 @@ no double vertexes(line_intersect will crash!)!
   3. Triangle 2: 3rd vertex is !=0
   4. extension to multiple vectors (orientation):
 
-### f) calculate area of a polygon
+### g) calculate area of a polygon
 
-### g) 1d walk of a line
+### h) 1d walk of a line
+If you want to walk along a line in computergames it makes sense to see the 1d-path as a curved number line. In our case we use the complete length of the path to orient us. 
+For example if our path is defined as 4 points:
+```python
+path=[(10,10),(110,10),(110,110), (10,110)]
+```
+The whole length is either **300** (if path is not considered closed) or **400** (if closed). So to mark a spot on this path you just need a number between 0 and 300/400, without dealing with different offsets, slopes or splitting up a jump to cover corners.
