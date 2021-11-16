@@ -86,4 +86,32 @@ As all lines are either horizontal or vertical we need to do this only once per 
 ```
 
 ## Painting the buckets:
-tbd
+Having the datastructure in place, painting the polygon stepwise is straight forward:
+
+We have already calculated the number of all pixels occupied by the polygon `total_pixel_count` and we now count during each paint up to this number up by a constant add called the `fillrate`.
+
+ Then we go through the list of buckets and paint the complete buckets which are fit into the amount of pixel to be painted (`increment`) as a rectangle and then paint the fractional part as a number of vertical lines until we exceeded the requested amount of pixels: 
+```python
+    remaining_pixels = increment
+    bucket = None
+    for bucket in arg_buckets:
+        if increment > bucket['total_pixel_count']:
+            x1 = bucket['x_start']
+            x2 = bucket['x_end']
+            for line in bucket['lines']:
+                y1 = line[0]
+                y2 = line[1]
+                path = [(x1, y1), (x1, y2), (x2, y2), (x2, y1)]
+                hal_fill_poly(path, color[poly_fill_color_index])
+                remaining_pixels -= (x2 - x1) * (y2 - y1)
+        else:
+            break
+    if increment < bucket['total_pixel_count']:   # paint fractional part
+        pixel_count = 0
+        for xco in range(bucket['x_start'], bucket['x_end']):
+            for vert_line in bucket['lines']:
+                hal_draw_rect((xco, vert_line[0]), (xco+1, vert_line[1]), color[poly_fill_color_index])
+                pixel_count += (vert_line[1] - vert_line[0])
+            if pixel_count > remaining_pixels:
+                break
+```
