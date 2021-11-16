@@ -9,7 +9,7 @@ See this polygon as an example:
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/stepwise_poly.svg" width="30%"/>
 
-The example shows that we will have 12 buckets(colored alternating), every bucket contains:
+The example shows that we will have 12 buckets(alternating colors), every bucket contains:
 - an x-start-coordinate
 - an x-end coordinate 
 -  a list of "boxes" (actually we just need the y-coordinate and the length). 
