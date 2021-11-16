@@ -111,10 +111,10 @@ no double vertexes(line_intersect will crash!)!
 
 ### h) 1d walk of a line
 If you want to walk along a line in computergames it makes sense to see the 1d-path as a curved number line. In our case we use the complete length of the path to orient us. 
-For example if our path is defined as 4 points:
+For example if our path is defined as 4 points (note the counterclockwise order of the coordinates):
 ```python
-path=[(10,10),(110,10),(110,110), (10,110)]
+path=[(10,10),(10,110),(110,110),(110,10)]
 ```
-The whole length is either **300** (if path is not considered closed) or **400** (if closed). So to mark a spot on this path you just need a number between 0 and 300/400, without dealing with different offsets, slopes or splitting up a jump to cover corners:
+The whole length of the path is either **300** (if path is not considered closed) or **400** (if closed). So to mark a spot on this path you just need a single number between 0 and 300/400, instead of x/y coordinates and without dealing different offsets, slopes or splitting up a jump to cover corners. See in this example 4 different points. You can move counterclockwise by adding a positive amount to your number and clockwise with a negative :
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/1d_walk_line.svg" width="30%"/>
