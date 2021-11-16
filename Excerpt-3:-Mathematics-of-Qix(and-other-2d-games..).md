@@ -135,12 +135,34 @@ c = sqrt(a^2+ b^2)
 ## d) Cross product(orientation of a path):
 
 ## e) Split polygon by a path
+<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/split_poly.svg" width="50%"/>
 
+Trivial split without special cases(no orientation check, path reversal):
+```python
+    poly1 = []
+    poly2 = []
+    # 1st: get line from poly of start point
+    start_index = find_intersect_index(arg_poly, path[0])[0]
+    # 2nd: get line from poly from end point
+    end_index = find_intersect_index(arg_poly, path[-1])[0]
+
+    seg1 = arg_poly[0:start_index + 1]
+    seg2 = arg_poly[start_index + 1:end_index + 1]
+    seg3 = arg_poly[end_index + 1:]
+
+    path1 = list(path)
+    poly1.extend(seg1)
+    poly1.extend(path1)
+    poly1.extend(seg3)
+
+    path2 = list(path)
+    path2.reverse()
+    poly2.extend(path2)
+    poly2.extend(seg2)
+    return poly1, poly2
+```
 orientation is important(see d)!
-
 remove double vertexes!
-
-<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/split_poly.svg" width="30%"/>
 
 ## Linear Algebra Part 2
 ## f) Area of a Polygon
