@@ -132,14 +132,15 @@ c = sqrt(a^2+ b^2)
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/polygon_hittest.svg" width="30%"/>
 
+## d) Cross product(orientation of a path):
 
-## d) Split polygon by a path
+## e) Split polygon by a path
 
-orientation is important(see d))!
+orientation is important(see d)!
 
-no double vertexes(line_intersect will crash!)!
+remove double vertexes!
 
-## e) Cross product(orientation of a path):
+<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/split_poly.svg" width="30%"/>
 
 ## Linear Algebra Part 2
 ## f) Area of a Polygon
