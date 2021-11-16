@@ -79,7 +79,7 @@ parallel lines (case 3 or 4 in first picture) can either be parallel (case 3) or
 
 To check if this is the same line, we calculate the difference between `p3` - `p1` and `p4` - `p1`. Calculating the determinants shows us if all 4 points (p1, p2, p3 and p4) are on the same line (all 3 determinants are 0). If so, we just need to divide by any d1 or d2 which is not zero to get our factors `t1` and `t2`.
 The factors need to be between 0.0 and 1.0 otherwise the segments are separated and not overlapping:
-```
+```python
     d1 = (p2[0] - p1[0], p2[1] - p1[1])
     d2 = (p4[0] - p3[0], p4[1] - p3[1])
     det = float(d1[0] * d2[1] - d2[0] * d1[1])
@@ -122,6 +122,11 @@ The factors need to be between 0.0 and 1.0 otherwise the segments are separated 
 
 c = sqrt(a^2+ b^2)
 
+```python
+    dx, dy = vector_sub(pt_1, pt_2)
+    length = math.sqrt(dx ** 2 + dy ** 2)
+```
+
 ## c) Polygon hittest:
 
 - Create outside point
@@ -132,6 +137,17 @@ c = sqrt(a^2+ b^2)
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/polygon_hittest.svg" width="30%"/>
 
+```python
+   intersection_count = 0
+    for index in range(0, len(polygon)):
+        vertex1 = polygon[index]
+        vertex2 = polygon[(index + 1) % len(polygon)]
+        intersect = intersect_line(vertex1, vertex2,
+                                   outside_point, candidate, strict=True)
+        if len(intersect) > 0:  # intersection was found
+            intersection_count += 1
+    return (intersection_count % 2) == 1
+```
 ## d) Cross product(orientation of a path):
 
 ## e) Split polygon by a path
