@@ -1,7 +1,7 @@
 For 2D-Games you need only simple mathand most of it has a geometrical representation. This is a very good opportunity to brush up your math skills. 
-## Linear Algebra Part 1:
+# Linear Algebra Part 1:
 
-### a) Line - Line intersection:
+## a) Line - Line intersection:
 The most important and central topic is line intersection or better line-*segment* intersection. As usually you are operating in games with line segments with a beginning and an end and not very often with unlimited lines.
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/lineseg_intersect.svg" width="50%"/>
@@ -63,23 +63,66 @@ Also here you can find the determinant at the end:
   t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
 </pre>
 The lines intersect if `t1` and `t2` both are between 0.0 and 1.0.
+Here the trivial part of non parallel lines:
+```python
+    d1 = (p2[0] - p1[0], p2[1] - p1[1])
+    d2 = (p4[0] - p3[0], p4[1] - p3[1])
+    det = float(d1[0] * d2[1] - d2[0] * d1[1])
+    t1 = float(d2[0] * (p1[1] - p3[1]) - d2[1] * (p1[0] - p3[0])) / det
+    t2 = float(d1[0] * (p1[1] - p3[1]) - d1[1] * (p1[0] - p3[0])) / det
+    if 0.0 <= t1 < 1.0 and 0.0 <= t2 < 1.0:  # point has to be on line segment
+        return (p3[0] + t2 * d2[0], p3[1] + t2 * d2[1])
+```
 
+### parallel lines(c = 0):
+parallel lines (case 3 or 4 in first picture) can either be parallel (case 3) or can share a segment (case 4).
 
-parallel lines(c = 0):
+To check if this is the same line, we calculate the difference between `p3` - `p1` and `p4` - `p1`. Calculating the determinants shows us if all 4 points (p1, p2, p3 and p4) are on the same line (all 3 determinants are 0). If so, we just need to divide by any d1 or d2 which is not zero to get our factors `t1` and `t2`.
+The factors need to be between 0.0 and 1.0 otherwise the segments are separated and not overlapping:
+```
+    d1 = (p2[0] - p1[0], p2[1] - p1[1])
+    d2 = (p4[0] - p3[0], p4[1] - p3[1])
+    det = float(d1[0] * d2[1] - d2[0] * d1[1])
+    if det == 0:  # same direction => parallel lines? or same line?
+        d3 = (p3[0] - p1[0], p3[1] - p1[1])  # delta between p1 and p3
+        d4 = (p4[0] - p2[0], p4[1] - p2[1])  # delta between p2 and p4
+        det2 = float(d1[0] * d3[1] - d3[0] * d1[1])  # determinant to check if delta3 is same as delta1
+        det3 = float(d2[0] * d4[1] - d4[0] * d2[1])  # determinant to check if delta3 is same as delta1
+        if det2 == 0 and det3 == 0:  # same line
+            if d1[0] != 0:  # either d1[0] (dx must be >0 or dy >0 or its not a line)
+                t1 = (float(p3[0] - p1[0]) / d1[0])  # calc factor on same line
+                t2 = (float(p4[0] - p1[0]) / d1[0])
+            elif d1[1] != 0:
+                t1 = (float(p3[1] - p1[1]) / d1[1])
+                t2 = (float(p4[1] - p1[1]) / d1[1])
+            elif d2[0] != 0:  # p1 and p2 are same -> swap p1,p2 with p3,p4
+                t1 = (float(p1[0] - p3[0]) / d2[0])
+                t2 = (float(p2[0] - p3[0]) / d2[0])
+            elif d2[1] != 0:
+                t1 = (float(p1[1] - p3[1]) / d2[1])
+                t2 = (float(p2[1] - p3[1]) / d2[1])
+            else:  # p1 and p2 are same AND p3 and P4 are same: return p1 if they are all same
+                if p1 == p3:
+                    return p1
+        else:  # parallel lines do not intersect
+            return ()
+        # either one of them is in limit[0..1] or they are on different sides..
+        if min(t1, t2) <= 1.0 and max(t1, t2) >= 0.0:
+            t1n = max(min(t1, t2), 0.0)
+            t2n = min(max(t1, t2), 1.0)
+            retval = ((p1[0] + t1n * d1[0], p1[1] + t1n * d1[1]),
+                      (p1[0] + t2n * d1[0], p1[1] + t2n * d1[1]))
+            if retval[0] == retval[1]:
+                retval = retval[0]
+```
 
-p3 = p1 + t1 * d1
-t1 = p3 - p1 / d1
-t2 = p4 - p1 / d1
-min(t1,t2)>=0.0
-max(t1,t2)<=1.0
-
-### b) line length: Pythagoras:
+## b) line length: Pythagoras:
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/pythagoras.svg" width="30%"/>
 
 c = sqrt(a^2+ b^2)
 
-### c) Polygon hittest:
+## c) Polygon hittest:
 
 - Create outside point
 - construct line between candidate and outside point
@@ -90,16 +133,16 @@ c = sqrt(a^2+ b^2)
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/polygon_hittest.svg" width="30%"/>
 
 
-### d) Split polygon by a path
+## d) Split polygon by a path
 
 orientation is important(see d))!
 
 no double vertexes(line_intersect will crash!)!
 
-### e) Cross product(orientation of a path):
+## e) Cross product(orientation of a path):
 
 ## Linear Algebra Part 2
-### f) Area of a Polygon
+## f) Area of a Polygon
   1. Crossproduct as area of vector parallelogram
     A x B = |A| * |B| * sin(a)  (a=angle between vectors)
     A x B = - (B x A)
@@ -107,9 +150,9 @@ no double vertexes(line_intersect will crash!)!
   3. Triangle 2: 3rd vertex is !=0
   4. extension to multiple vectors (orientation):
 
-### g) calculate area of a polygon
+## g) calculate area of a polygon
 
-### h) 1d walk of a line
+## h) 1d walk of a line
 If you want to walk along a line in computergames it makes sense to see the 1d-path as a curved number line. In our case we use the complete length of the path to orient us. 
 For example if our path is defined as 4 points (note the counterclockwise order of the coordinates):
 ```python
