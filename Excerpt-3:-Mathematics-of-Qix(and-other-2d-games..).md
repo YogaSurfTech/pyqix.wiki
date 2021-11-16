@@ -115,4 +115,6 @@ For example if our path is defined as 4 points:
 ```python
 path=[(10,10),(110,10),(110,110), (10,110)]
 ```
-The whole length is either **300** (if path is not considered closed) or **400** (if closed). So to mark a spot on this path you just need a number between 0 and 300/400, without dealing with different offsets, slopes or splitting up a jump to cover corners.
+The whole length is either **300** (if path is not considered closed) or **400** (if closed). So to mark a spot on this path you just need a number between 0 and 300/400, without dealing with different offsets, slopes or splitting up a jump to cover corners:
+
+<img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/1d_walk_line.svg" width="30%"/>
