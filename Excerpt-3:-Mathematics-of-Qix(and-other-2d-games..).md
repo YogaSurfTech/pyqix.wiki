@@ -41,8 +41,8 @@ V2Y + t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y
 </pre>
 The last term can be transformed into a more common form called the **determinant**:
 <pre>
-      c = (D2Y - D2X / D1X * D1Y) <=>   D2Y*D1X - D2X*D1Y
-      t2 = (V1Y -V2Y)  +  V2X - V1X )/ c  QED..
+      det = (D2Y - D2X / D1X * D1Y) <=>   D2Y*D1X - D2X*D1Y
+      t2 = (V1Y -V2Y)  +  V2X - V1X ) / det  
 </pre>
 here is just the second case it the line is not complete vertical:
 <pre>
@@ -57,10 +57,10 @@ D1Y * D1X)
 </pre>
 Also here you can find the determinant at the end:
 <pre>
-        c = (D2X - D2Y / D1Y * D1X)
-        t2 = V1X / c + V2Y / D1Y * D1X / c - V1Y / D1Y * D1X / c - V2X / c
+        det = (D2X - D2Y / D1Y * D1X)
+        t2 = V1X / det + V2Y / D1Y * D1X / det - V1Y / D1Y * D1X / det - V2X / det
 
-  t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
+        t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
 </pre>
 The lines intersect if `t1` and `t2` both are between 0.0 and 1.0.
 Here the trivial part of non parallel lines:
@@ -74,7 +74,7 @@ Here the trivial part of non parallel lines:
         return (p3[0] + t2 * d2[0], p3[1] + t2 * d2[1])
 ```
 
-### parallel lines(c = 0):
+### parallel lines(det = 0):
 parallel lines (case 3 or 4 in first picture) can either be parallel (case 3) or can share a segment (case 4).
 
 To check if this is the same line, we calculate the difference between `p3` - `p1` and `p4` - `p1`. Calculating the determinants shows us if all 4 points (p1, p2, p3 and p4) are on the same line (all 3 determinants are 0). If so, we just need to divide by any d1 or d2 which is not zero to get our factors `t1` and `t2`.
