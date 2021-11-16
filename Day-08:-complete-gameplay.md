@@ -267,7 +267,7 @@ buckets = []
 [...]
 freeze_time = 0
 ```
-The Poly-fill algorithm can only fill Axis aligned polygons, to make this not too complicated. We first scan the new polygon from left to right and seperate the polygon into a list of rectangles. This is done by separating the polygons vertical and horizontal lines and then sort these lines according x and y coordinates. We then trace vertical lines and register where they intersect the lines of the polygon and record the length and width of this segment. These segemnts are then returned and stored in the `buckets` variable:
+The Poly-fill algorithm can only fill Axis aligned polygons, to make this not too complicated. We first scan the new polygon from left to right and seperate the polygon into a list of rectangles. This is done by separating the polygons vertical and horizontal lines and then sort these lines according x and y coordinates. We then trace vertical lines and register where they intersect the lines of the polygon and record the length and width of this segment. These segments are then returned and stored in the `buckets` variable(see [Excerpt 4  ](/YogaSurfTech/pyqix/wiki/Excerpt-4:-stepwise-Polygon-filling) for more details):
 ```python
 def init_stepwise_poly(arg_poly):
     """ initialized the data structure to fill the polygon one part at a time
