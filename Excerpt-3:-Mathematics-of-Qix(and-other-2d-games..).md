@@ -117,8 +117,9 @@ The factors need to be between 0.0 and 1.0 otherwise the segments are separated 
 ```
 
 ## b) line length: Pythagoras:
-
+If you know how to intersect line(-segments), the next important thing is to measure distances. Luckily this is on todays computer supereasy and very well known. You can just use the old friend from every math pupil: Pythagoras.
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/pythagoras.svg" width="30%"/>
+The distance between 2 points in 2d forms a rectangular triangle with the distance as the hypothenuse (c) in our diagram and the sides (a and b) as the differences between the two points.
 
 c = sqrt(a^2+ b^2)
 
@@ -128,6 +129,9 @@ c = sqrt(a^2+ b^2)
 ```
 
 ## c) Polygon hittest:
+The idea of the polygon hittest (to check, if a given point is inside or outside of a given polygon) is very easy to understand:
+
+If you know, that a specific point is outside of a polygon, then you just need to count the intersections of the line between these points with the polygon. if the number of intersections is even, the point is outside, if odd, the point is inside. If the polygon is convex, there is always only 0, 1 or two intersections, but the best thing is, that this works for any polygon:
 
 - Create outside point
 - construct line between candidate and outside point
@@ -151,6 +155,16 @@ c = sqrt(a^2+ b^2)
 ## d) Cross product(orientation of a path):
 
 ## e) Split polygon by a path
+One of the most central (and sometimes hard to grasp) features in Qix is the Filling of a new area and how Qix is determining the new area. Obviously it needs to separate the playfield into two and then fill one or the other. So which one is to fill is easy by using the polygon hittest, but how to split a given polygon? Luckily this is in 2D much easier than in 3D. Basically what you need to do is:
+
+- find the intersection of the start point of the path with the polygon (called "start")
+- find the intersection of the end point of the path with the polygon (called "end")
+- split the polygon along these two intersections in 3 segments (**seg1**: from 1st vertex to start, **seg2**: from start to end, **seg3**: from end to last vertex of polygon):
+- 1st polygon is: seg1, path, seg2
+- 2nd polygon is  reversed_path, seg2
+
+You need to reverse the points in the second poly to maintain the orientation of the polygons.
+
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/split_poly.svg" width="50%"/>
 
 Trivial split without special cases(no orientation check, path reversal):
@@ -177,11 +191,11 @@ Trivial split without special cases(no orientation check, path reversal):
     poly2.extend(seg2)
     return poly1, poly2
 ```
-orientation is important(see d)!
-remove double vertexes!
+On arbitrary splitting paths you need to figure out the polygon and the path orientation first(see d) crossproduct for more info).
+If your path starts or ends on a polygon vertex, you will end up with double vertexes, which later can cause problems, so better remove these double vertexes afterwards (this is not shown here but done in the qix source).
 
 ## Linear Algebra Part 2
-## f) Area of a Polygon
+## f) Area of a triangle
   1. Crossproduct as area of vector parallelogram
     A x B = |A| * |B| * sin(a)  (a=angle between vectors)
     A x B = - (B x A)
@@ -192,11 +206,11 @@ remove double vertexes!
 ## g) calculate area of a polygon
 
 ## h) 1d walk of a line
-If you want to walk along a line in computergames it makes sense to see the 1d-path as a curved number line. In our case we use the complete length of the path to orient us. 
+If you want to walk along a line in computergames it makes sense to see the 1d-path as a curved number line. In our case we use the complete length of the path to orient us. In this way you need only a single number to show the location on this path and there are only 2 directions: forward and back.
 For example if our path is defined as 4 points (note the counterclockwise order of the coordinates):
 ```python
 path=[(10,10),(10,110),(110,110),(110,10)]
 ```
-The whole length of the path is either **300** (if path is not considered closed) or **400** (if closed). So to mark a spot on this path you just need a single number between 0 and 300/400, instead of x/y coordinates and without dealing different offsets, slopes or splitting up a jump to cover corners. See in this example 4 different points. You can move counterclockwise by adding a positive amount to your number and clockwise with a negative :
+The whole length of this path is either **300** (if path is not considered closed) or **400** (if closed). So to mark a spot on this path you just need a single number between 0 and 300/400, instead of x/y coordinates and without dealing different offsets, slopes or splitting up a jump to cover corners. See in this example 4 different points. You can move counterclockwise by adding a positive amount to your number and clockwise with a negative :
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/1d_walk_line.svg" width="30%"/>
