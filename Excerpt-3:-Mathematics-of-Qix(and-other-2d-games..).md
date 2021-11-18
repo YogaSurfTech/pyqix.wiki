@@ -1,8 +1,8 @@
-For 2D-Games you need only simple mathand most of it has a geometrical representation. This is a very good opportunity to brush up your math skills. 
+For 2D-Games you need only simple math and most of it has a geometrical representation. This is a very good opportunity to brush up your math skills. 
 # Linear Algebra Part 1:
 
 ## a) Line - Line intersection:
-The most important and central topic is line intersection or better line-*segment* intersection. As usually you are operating in games with line segments with a beginning and an end and not very often with unlimited lines.
+The most important and central topic is line intersection or better line-*segment* intersection, as usually you are operating in games with line-segments which have a beginning and an end and not very often with unlimited lines.
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/lineseg_intersect.svg" width="50%"/>
 
@@ -11,57 +11,47 @@ A line segment is usually defined as the two points limiting the segment. We are
 
 <img src="https://raw.githubusercontent.com/YogaSurfTech/pyqix/master/screenshots/lineseg_intersect2.svg" width="50%"/>
 
-So if you have two linesegments you just need to check if they intersect:
+So if you have two line-segments you just need to check if they intersect:
 
 `V1 + t1 * D1 = V2 + t2 * D2`
 
 This looks like an equation with 2 variables but actually in 2D these are 2 equations:
 <pre>
 
-(I):  V2X + t2 * D2X = V1X + t1 * D1X
-(II): V2Y + t2 * D2Y = V1Y + t1 * D1Y
+(I):  V1X + t1 * D1X = V2X + t2 * D2X 
+(II): V1Y + t1 * D1Y = V2Y + t2 * D2Y 
 </pre>
 if one line is complete horizontal(DY=0) or vertical(DX=0) you have to use eq. I or eq. II first:
 <pre>
 if (D1X!=0):
   t1 = (V2X + t2 * D2X - V1X) / D1X
 </pre>
-this `t1` can now be inserted and we can resolve this equation to `t2`:
+this `t1` can now be inserted in eq. II and we can resolve this equation to `t2`:
 <pre>
-V2Y + t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y
-      t2 * D2Y = V1Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D1Y - V2Y
-      t2 * D2Y = V1Y + (  V2X / D1X + t2 * D2X / D1X - V1X / D1X ) * D1Y - V2Y
-      t2 * D2Y = V1Y +    V2X / D1X * D1Y + t2 * D2X / D1X * D1Y - V1X / D1X * D1Y - V2Y
-      t2 * D2Y - t2 * D2X / D1X * D1Y = V1Y +    V2X / D1X * D1Y - V1X / D1X * D1Y - V2Y
-      t2 (D2Y - D2X / D1X * D1Y) = V1Y + V2X / D1X * D1Y - V1X / D1X * D1Y - V2Y
-      t2 (D2Y * D1X - D2X *D1Y ) = V1Y + V2X / D1X * D1Y - V1X / D1X * D1Y - V2Y
-      t2 = V1Y / (D2Y - D2X / D1X * D1Y) + V2X / D1X * D1Y / (D2Y - D2X / D1X * D1Y) - V1X / D1X * D1Y / (D2Y - D2X / D1X * D1Y) - V2Y / (D2Y - D2X / D1X * D1Y)
+V1Y + t2 * D1Y = V2Y + ( (V2X + t2 * D2X - V1X) / D1X ) * D2Y
+</pre>
+So here you have a single equation with 1 variable which is solvable in the following steps:
+<pre>
+V1Y + t2 * D1Y = V2Y + ( (V2X               + t2 * D2X              - V1X) / D1X ) * D2Y
+V1Y + t2 * D1Y = V2Y + ( (V2X               + t2 * D2X              - V1X) * D2Y   / D1X ) 
+V1Y + t2 * D1Y = V2Y +   (V2X * D2Y         + t2 * D2X * D2Y        - V1X * D2Y)   / D1X  
+V1Y + t2 * D1Y = V2Y +    V2X * D2Y / D1X   + t2 * D2X * D2Y / D1X  - V1X * D2Y / D1X  
+      t2 * D1Y = V2Y +    V2X * D2Y / D1X   + t2 * D2X * D2Y / D1X  - V1X * D2Y / D1X  - V1Y 
 
-      t2 = (V1Y - V2Y)  +  (V2X - V1X ) / D1X * D1Y / (D2Y - D2X / D1X * D1Y)
-</pre>
-The last term can be transformed into a more common form called the **determinant**:
-<pre>
-      det = (D2Y - D2X / D1X * D1Y) <=>   D2Y*D1X - D2X*D1Y
-      t2 = (V1Y -V2Y)  +  V2X - V1X ) / det  
-</pre>
-here is just the second case it the line is not complete vertical:
-<pre>
-else:
-  t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
-  V2X + t2 * D2X = V1X + ( (V2Y + t2 * D2Y - V1Y) / D1Y ) * D1X
-        t2 * D2X = V1X + ( (V2Y + t2 * D2Y - V1Y) / D1Y ) * D1X - V2X
-        t2 * D2X = V1X + (  V2Y / D1Y + t2 * D2Y / D1Y - V1Y / D1Y ) * D1X - V2X
-        t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / 
-D1Y * D1X)
-        t2 = V1X / (D2X - D2Y / D1Y * D1X) + V2Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V1Y / D1Y * D1X / (D2X - D2Y / D1Y * D1X) - V2X / (D2X - D2Y / D1Y * D1X)
-</pre>
-Also here you can find the determinant at the end:
-<pre>
-        det = (D2X - D2Y / D1Y * D1X)
-        t2 = V1X / det + V2Y / D1Y * D1X / det - V1Y / D1Y * D1X / det - V2X / det
+      t2 * D1Y - t2 * D2X * D2Y / D1X = V2Y +  V2X * D2Y / D1X  - V1X * D2Y / D1X  - V1Y 
+      t2 *(D1Y - D2X * D2Y / D1X )    = V2Y +  V2X * D2Y / D1X  - V1X * D2Y / D1X  - V1Y 
+      t2                              = (V2Y +  V2X * D2Y / D1X  - V1X * D2Y / D1X  - V1Y ) / (D1Y - D2X * D2Y / D1X )
 
-        t1 = (V2Y + t2 * D2Y - V1Y) / D1Y
+      t2 = (V2Y - V1Y +  (V2X - V1X ) * D2Y / D1X) / (D1Y - D2X * D2Y / D1X )
+      t2 =((V2Y - V1Y ) * D1X +  (V2X - V1X ) * D2Y ) / (D1X * D1Y - D2X * D2Y )
 </pre>
+The last term  `(D1X * D1Y - D2X * D2Y )` is  called the **determinant**:
+<pre>
+      det = D2Y*D1X - D2X*D1Y
+      t2 = (V1Y - V2Y) * D1X + (V2X - V1X ) * D2Y ) / det  
+</pre>
+if the line is not complete vertical, you solve by using eq. II first.
+
 The lines intersect if `t1` and `t2` both are between 0.0 and 1.0.
 Here the trivial part of non parallel lines:
 ```python
