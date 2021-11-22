@@ -1,6 +1,6 @@
 ## initialize and paint player
-Today we will add a very big chunk of code because the player movement will aly the foundation for the opponents as well. All Items follow a similar pattern:
-1. Define the variables in our global section you need
+Today we will add a very big chunk of code because the player movement will be the foundation for the opponents as well. All Items follow a similar pattern:
+1. define the variables in our global section you need
 1. paint the object you are implementing in our `paint_game()`-function
 1. define the movement (or behaviour)
 1. initializes the variables in our `init()`-function
