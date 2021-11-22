@@ -23,7 +23,7 @@ def hal_draw_rect(point_1, point_2, arg_color):
     point_2 = (point_2[0] * X_SCALE, point_2[1] * Y_SCALE)
     pygame.draw.rect(screen, arg_color, (point_1[0], point_1[1], point_2[0] - point_1[0], point_2[1] - point_1[1]))
 ```
-We store our coordinates as lists or tuples of integers. Mathematically these are called *vectors*. Here we define just two small operations on them we will use a lot: Addition and subtraction:
+We store our coordinates as lists or tuples of integers. Mathematically these are called *vectors*. Here we define just two small operations on them, we will use a lot: Addition and subtraction:
 ```python
 def vector_add(v1, v2):
     return [v1[0] + v2[0], v1[1] + v2[1]]
@@ -361,7 +361,7 @@ def handle_movement():
     if right:
         movement[0] += 1
     if up:
-        movement[1] -= 1]
+        movement[1] -= 1
     if down:
         movement[1] += 1
     if player_lives[current_player] > 0:
