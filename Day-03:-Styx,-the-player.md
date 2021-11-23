@@ -610,7 +610,7 @@ def remove_double_vertex(polygon):
         del polygon[index]
     return polygon
 ```
-Tis method will later calculate the area covered by a polygon.
+This method will later calculate the area covered by a polygon.
 ```python
 def calc_area(polygon):
     retval = 0
@@ -683,9 +683,16 @@ Again, the biggest change is done in the `move_player()`-function. We already we
 3. calculate points, add color clear `players_path` and reset `move_mode`:
 ```python
 def move_player(movement):
-    global move_mode, players_path, path_mode
-    global old_polys, old_poly_colors, points, playfield
+    global move_mode, players_path, half_frame_rate, old_polys, old_poly_colors, scores, playfield
     [...]
+            if not vector_equal(candidate_tmp, player_coords[current_player]) and \
+                    not vector_equal(candidate_tmp, players_path[0]):
+                players_path.pop()
+                players_path.append((candidate_tmp[0], candidate_tmp[1]))
+                players_path = [(int(x[0]), int(x[1])) for x in players_path]
+                candidate = players_path[-1]
+                # 1st: split playfield
+                poly1, poly2 = split_polygon(playfield[current_player], list(players_path))
                 players_path = [(int(x[0]), int(x[1])) for x in players_path]
                 candidate =  players_path[-1]
                 # 1st: split playfield
