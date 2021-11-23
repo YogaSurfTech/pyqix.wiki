@@ -721,25 +721,6 @@ def move_player(movement):
 
 ```
 
-```python
-def handle_movement():
-    global path_mode
-    [...]
-    spd_idx = 1
-    if fire_fast and path_mode == MM_SPEED_SLOW:
-        path_mode = MM_SPEED_FAST
-    if fire_slow and move_mode[0] != MM_GRID and path_mode == MM_SPEED_SLOW:
-        spd_idx = 0
-    if left:
-        movement[0] -= player_speed[spd_idx]
-    if right:
-        movement[0] += player_speed[spd_idx]
-    if up:
-        movement[1] -= player_speed[spd_idx]
-    if down:
-        movement[1] += player_speed[spd_idx]
-```
-
 ## Endresult Day 3:
 [See complete file here](/YogaSurfTech/pyqix/blob/eb2f37b1b1c278984b402df9d95d2bb3b7329a6c/pyqix.py). Wow! This was a huge step forward! We created a huge number of methods which are (and will be in the future) quite useful. The core of our gameplay is already there. To make a game out of it, we need opponents. For today you can enjoy drawing and conquering ??% of the area ..
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_03.png?raw=true"/>
