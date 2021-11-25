@@ -539,7 +539,16 @@ def move_player(movement):
     if not is_inside(playfield[current_player], candidate, strict=False):
         candidate = player_coords[current_player]
 ```
-after the complicated `move_player()`-function we now just need to finish the setup by initializing the `move_mode`
+after the complicated `move_player()`-function we now just need handle setting the `move_mode` 
+```python
+def handle_movement():
+    global move_mode
+    movement = [0, 0]
+    if fire_fast and move_mode[1] == MM_SPEED_SLOW:
+        move_mode[1] = MM_SPEED_FAST
+    [...]
+```
+.. and then finish the setup by initializing the `move_mode`:
 ```python
 def init():
     global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode
