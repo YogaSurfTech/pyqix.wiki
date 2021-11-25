@@ -404,7 +404,7 @@ def release_key(key):
     if key == pygame.K_DOWN and pygame.K_UP not in pressed_keys:
         down = status
 ```
-in our gameloop we will now call the eventhanlding functions as soon as pygame is reporting a key-event, after handling all events we are calling our new `handle_movement()`-function to set the correct states in our program:
+in our gameloop we will now call the eventhandling functions as soon as pygame is reporting a key-event. After handling all events we are calling our new `handle_movement()`-function to set the correct states in our program:
 ```python
 def gameloop(): 
    [...]
