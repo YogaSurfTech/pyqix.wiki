@@ -131,10 +131,10 @@ def init():
 [...]
 fuse = [0, 0, 0, False] # fuse hunts player, if he draws a line and stops[x,y,sleep_timer,visible]
 ```
-Now if youroam and wait a second you ill see the fuse hunting you, however if it reaches you, it will just restart.
+Now if you roam and wait a second, you will see the fuse hunting you, however if it reaches you, it will just restart.
 
 ## death anim and live counting
-To make the fuse (and all later following opponents) a real thread the player need to die. We will implement this in this following commit and modify it on later steps. And again we are following our pattern of:
+To make the fuse (and all later following opponents) a real threat, the player needs to die. We will implement this in this following commit and modify it on later steps. And again we are following our pattern of:
 1. Define the variables in our global section you need
 1. paint the object you are implementing 
 1. define the movement (or behaviour)
@@ -167,7 +167,7 @@ def calc_max_exploding_line_steps():
     max_steps += max_steps * float(deathray_prolong) / deathray_distance  # adapt the no of jmps for diagonal line segm
     return SKIP_TICKS * 2.0 * max_steps
 ```
-Here  we are drawing the death animation in relation to the `dead_counter` variable and if it hits the previously calculated threshold (`max_count`), we revive the player and flip the direction.
+Here  we are drawing the death animation in relation to the `dead_counter` variable and if it hits the previously calculated threshold (`max_count`), we revive the player and flipping the direction of the animation so playing it backwards:
 ```python
 def death_anim():
     """shows the player animation in dependency of dead_counter (rays of diagonal lines)
