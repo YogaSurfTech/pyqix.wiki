@@ -167,7 +167,7 @@ def calc_max_exploding_line_steps():
     max_steps += max_steps * float(deathray_prolong) / deathray_distance  # adapt the no of jmps for diagonal line segm
     return SKIP_TICKS * 2.0 * max_steps
 ```
-Here  we are drawing the death animation in relation to the `dead_counter` variable and if it hits the previously calculated threshold (`max_count`), we revive the player and flipping the direction of the animation so playing it backwards:
+Here  we are drawing the death animation in relation to the `dead_counter` variable and if it hits the previously calculated threshold (`max_count`), we revive the player (and flip the direction of the animation in `revive_player`):
 ```python
 def death_anim():
     """shows the player animation in dependency of dead_counter (rays of diagonal lines)
@@ -208,7 +208,7 @@ def paint_player():
             hal_draw_rect(pos, vector_add(pos, (1, 1)), color[WHITE])  # add single pixel (pygame draws a 3x3 rect on w=0)
 ```
 
-The `revive_player` function checks for more lives to spare, substracts one, resets the player position and flips the animation direction.
+The `revive_player` function checks for more lives to spare, substracts one, resets the player position and flips the animation direction to play it backwards:
 ```python
 def revive_player():
     global dead_count_dir, player_coords, players_path, player_lives, current_player, game_mode
@@ -239,7 +239,8 @@ In our previous commit we just reset the fuse position to the start of the playe
 ```python
 def move_fuse():
 [...]
-                kill_player()
+        if vector_equal(fuse[0:2], player_coords[current_player]): # fuse catches player! 
+               kill_player()
 ```
 In handle movement we update `dead_counter` and check if it returned to below zero (which means the kill_anim played forward and backward) and then set `is_dead` to false again.
 ```python
