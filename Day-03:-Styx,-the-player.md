@@ -586,7 +586,7 @@ if __name__ == '__main__':
 Now you can move the Styx in two different modes: on the playfield and free roaming in 2 different speeds, but after roaming, you cannot return to moving along the grid. This is the next and last change for today.
 
 ## splitting playfield after roaming
-The last step for today is detecting and handling, if the player ends roaming mode and update the playfield accordingly. As soon as the Styx collides in roaming mode with the playfield again, the playerspath will be uesd to split the playfield into two polygons. one will be the new playfield and the second will be filled as "claimed"in a color which shows the slow or fast mode.
+The last step for today is detecting and handling, if the player ends roaming mode and update the playfield accordingly. As soon as the Styx collides in roaming mode with the playfield again, the playerspath will be used to split the playfield into two polygons. One will be the new playfield and the second will be filled as "claimed" in a color which shows the slow or fast mode.
 [(Diff view)](/YogaSurfTech/pyqix/commit/eb2f37b1b1c278984b402df9d95d2bb3b7329a6c)
 
 So we start to define two lists for keeping the claimed polygons and their color:
