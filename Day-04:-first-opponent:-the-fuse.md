@@ -221,7 +221,7 @@ def revive_player():
 If the player was on a roaming path we will reset the position to the start of the path setting upp the `move_mode` and making the fuse invisible again, otherwise there is nothing here to do.
 ```python
 def reset_player_pos():
-    global move_mode
+    global players_path
     if len(players_path) > 0:
         player_coords[current_player] = players_path[0]
         players_path = list()
