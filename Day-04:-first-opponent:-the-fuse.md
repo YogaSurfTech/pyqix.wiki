@@ -6,6 +6,8 @@ For displaying the images randomly we first need to import the module `random`. 
 ```python
 import random
 [...]
+max_player = 1
+[...]
 fuse_sleep = 1000  # time of players wait until fuse starts chasing the player in ms
 fuse = [0, 0, 0, False]  # fuse hunts player, if he draws a line and stops[x,y,sleep_counter,visible]
 sprt_fuse = []  # the array of the fuse sprites
@@ -133,7 +135,7 @@ fuse = [0, 0, 0, False] # fuse hunts player, if he draws a line and stops[x,y,sl
 ```
 Now if you roam and wait a second, you will see the fuse hunting you, however if it reaches you, it will just restart.
 
-## death anim and live counting
+## death anim and life counting
 To make the fuse (and all later following opponents) a real threat, the player needs to die. We will implement this in this following commit and modify it on later steps. And again we are following our pattern of:
 1. Define the variables in our global section you need
 1. paint the object you are implementing 
@@ -245,7 +247,7 @@ def move_fuse():
 In handle movement we update `dead_counter` and check if it returned to below zero (which means the kill_anim played forward and backward) and then set `is_dead` to false again.
 ```python
 def handle_movement():
-    global path_mode, is_dead, dead_counter, dead_count_dir
+    global move_mode, is_dead, dead_counter, dead_count_dir
     if is_dead:
         dead_counter += dead_count_dir * SKIP_TICKS
         if dead_counter <= 0:
