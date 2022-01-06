@@ -91,6 +91,15 @@ def qix_set_target():
     retval.append(pt2)
     return retval
 ```
+The function `calc_velocities(..)` calculates the speed offsets for the qix movement. It returns a single vector with x/y offset, to be added to the position:
+```python
+def calc_velocities(pt_start, pt_goal):
+    dx, dy = vector_sub(pt_goal, pt_start)
+    length = math.sqrt(dx ** 2 + dy ** 2)
+    speed_factor = (random.random() * (qix_max_speed - qix_min_speed) + qix_min_speed)
+    retval = [speed_factor * dx / length, speed_factor * dy / length]
+    return retval
+```
 This is just a small function to check if both points are inside the playfield:
 ```python
 def check_collisions(points_to_check):
@@ -183,6 +192,8 @@ def init_qix(index_player):
 Here we just call the qix for player 1 and 2:
 ```python
 def init():
+   global window_surface, screen, logo, fonts, active_live, inactive_live, player_lives, player_coords, move_mode,\
+        fuse, sprt_fuse, sprt_sparx, sprt_supersparx, max_qix, qix_coords    
     [...]
     max_qix = [1, 1]
     qix_coords = [[[], []], [[], []]]  # 2 qixes with x x/y coordinate of qix
