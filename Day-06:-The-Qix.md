@@ -208,12 +208,12 @@ A game is a lot about graphical representation and the fun with such an old game
 We are defining our global variables to keep the state of our elements:
 ```python
 point_of_death = (0, 0)
-+killed_by_qix = False
-+dead_bubbles = []   # the three death bubbles: each one has center, rad, outline, [list of black lines erasing circles]
-+bubble_radius = [2, 4]
-+dead_range = 16
-+dead_anim_segments = 12  # death animation segments: 6 segments for showing 3 bubbles and rest for pause and resolving
-+dead_anim_pause = 2  # pause between showing bubbles and resolving them
+killed_by_qix = False
+dead_bubbles = []   # the three death bubbles: each one has center, rad, outline, [list of black lines erasing circles]
+bubble_radius = [2, 4]
+dead_range = 16
+dead_anim_segments = 12  # death animation segments: 6 segments for showing 3 bubbles and rest for pause and resolving
+dead_anim_pause = 2  # pause between showing bubbles and resolving them
 ```
 We create a function to draw circles, luckily pygame already has such a function. As we are supporting different horizontal and vertical resolutions we draw an ellipse(which mostly resembles a circle).
 ```python
