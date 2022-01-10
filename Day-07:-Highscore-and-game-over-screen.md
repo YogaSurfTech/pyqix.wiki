@@ -116,8 +116,8 @@ def reset():
 And in `init()` we load and scale the game_over image and set the initial game mode to `GAME_OVER` (as an arcade game we do not give any freebies :) )
 ```python
 def init():
-    global window_surface, screen, logo, fonts, game_over, active_live, inactive_live, \
-        sprt_fuse, sprt_sparx, sprt_supersparx
+    global window_surface, screen, logo, fonts, game_over, active_live, inactive_live, player_lives, player_coords\
+           move_mode, fuse, sprt_fuse, sprt_sparx, sprt_supersparx, max_qix, qix_coords
     [...]
     game_over, _ = hal_load_image(os.path.join('data', 'qix_game_over.png'))
     game_over = pygame.transform.scale(game_over,  (int(91 * X_SCALE), int(17 * Y_SCALE)))
