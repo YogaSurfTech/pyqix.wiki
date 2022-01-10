@@ -52,7 +52,7 @@ def revive_player():
 The game mode is also very important for our `handle_movement()`-function where all our game-logic happens.  Basically we handle the movement only in mode `GAME`, in `GAME_OVER` we directly exit:
 ```python
 def handle_movement():
-    global path_mode, is_dead, dead_counter, dead_count_dir
+    global move_mode, is_dead, dead_counter, dead_count_dir
     if game_mode == GM_GAME:
         if is_dead:
             dead_counter += dead_count_dir * SKIP_TICKS
@@ -63,8 +63,8 @@ def handle_movement():
                 move_qix()
         else:
             movement = [0, 0]
-            if fire_fast and path_mode == MM_SPEED_SLOW:
-                path_mode = MM_SPEED_FAST
+            if fire_fast and move_mode == MM_SPEED_SLOW:
+                move_mode = MM_SPEED_FAST
             if left:
                 movement[0] -= 1
             if right:
@@ -166,7 +166,7 @@ On restarting the game, we subtract a credit
 ```python
 def reset():
     global current_player, credit, player_lives, player_coords, move_mode, fuse, max_qix, qix_coords, \
-        fire_slow, fire_fast, up, down, left, right, is_dead,dead_counter, dead_count_dir, path_mode
+        fire_slow, fire_fast, up, down, left, right, is_dead,dead_counter, dead_count_dir, move_mode 
     [...]
     credit -= 1
 ```
@@ -295,7 +295,7 @@ def paint_game():
 Here we handle the userinput: up for moving to the next letter, down the previous one and fast for setting the letter and moving to the next. If three letters are given the Entry is inserted into the `highscore` list and saved to disk with the usage of the json module. After this the game state is set to showing the high score list.
 ```python
 def handle_movement():
-    global path_mode, is_dead, dead_counter, dead_count_dir,\
+    global move_mode, is_dead, dead_counter, dead_count_dir,\
         entry_accumulator, new_highscore_entry, entry_index, highscore
     if game_mode == GM_HIGHSCORE_ENTRY:
         entry_accumulator += 1
@@ -336,7 +336,7 @@ we reset the trigger boolean variables in our reset() function:
 def reset():
     global current_player, credit, player_lives, player_coords, move_mode, fuse, max_qix, qix_coords, \
             trigger_up, trigger_down, trigger_fast, fire_slow, fire_fast, up, down, left, right, \
-            is_dead,dead_counter, dead_count_dir, path_mode
+            is_dead,dead_counter, dead_count_dir, move_mode 
     [...]
     trigger_up = trigger_down = trigger_fast = fire_slow = fire_fast = up = down = left = right = is_dead = False
 ```
