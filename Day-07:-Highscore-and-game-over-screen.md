@@ -40,7 +40,7 @@ def paint_game():
 During revive we need to set the mode to game over, if no live is available anymore:
 ```python
 def revive_player():
- global dead_count_dir, player_coords, players_path, player_lives, current_player
+    global dead_count_dir, player_coords, players_path, player_lives, current_player
     player_lives[current_player] -= 1
     if player_lives[current_player] > 0:
         dead_count_dir = -1
