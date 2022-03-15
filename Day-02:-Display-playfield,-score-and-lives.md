@@ -20,7 +20,7 @@ new_playfield = [(16, 39), (16, 239), (240, 239), (240, 39)]
 ```
 Now we need a central method in Qix: drawing lines. Fortunately, pygame can draw lines for us, so it is again a very thin wrapper. Note here though, we are using again the 256x256 original game resolution, and scaling to the native resolution of our game. You can check it out by changing the constants `WIDTH` and `HEIGHT` to lower values like 128 or even lower
 ```python
-ef hal_draw_line(point_1, point_2, arg_color):
+def hal_draw_line(point_1, point_2, arg_color):
     point_1 = (point_1[0] * X_SCALE, point_1[1] * Y_SCALE)
     point_2 = (point_2[0] * X_SCALE, point_2[1] * Y_SCALE)
     pygame.draw.line(screen, arg_color, point_1, point_2)
