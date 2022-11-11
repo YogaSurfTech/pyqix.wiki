@@ -1,6 +1,6 @@
 ##  initial import: Hello World
 
-We start our (not so ) little with an empty single file and just output our title message, so people can read on commandline what we are up to. For the meaning of the strange ` __name__ == '__main__'` condition, see [Excerpt 1](/YogaSurfTech/pyqix/wiki/Excerpt-1:-what-is-the-meaning-of-"if-__name__-==-'__main__':"-%3F):
+We start our (not so ) little project with an empty single file and just output our title message, so people can read on commandline what we are up to. For the meaning of the strange ` __name__ == '__main__'` condition, see [Excerpt 1](/YogaSurfTech/pyqix/wiki/Excerpt-1:-what-is-the-meaning-of-"if-__name__-==-'__main__':"-%3F):
 ```python
 if __name__ == '__main__':
     print("pyQix")
