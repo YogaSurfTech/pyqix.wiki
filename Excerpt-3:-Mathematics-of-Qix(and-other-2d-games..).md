@@ -58,8 +58,8 @@ Here the trivial part of non parallel lines:
     d1 = (p2[0] - p1[0], p2[1] - p1[1])
     d2 = (p4[0] - p3[0], p4[1] - p3[1])
     det = float(d1[0] * d2[1] - d2[0] * d1[1])
-    t1 = float(d2[0] * (p1[1] - p3[1]) - d2[1] * (p1[0] - p3[0])) / det
-    t2 = float(d1[0] * (p1[1] - p3[1]) - d1[1] * (p1[0] - p3[0])) / det
+    t1 = float(d2[0] * (p3[1] - p1[1]) - d2[1] * (p3[0] - p1[0])) / det
+    t2 = float(d1[0] * (p3[1] - p1[1]) - d1[1] * (p3[0] - p1[0])) / det
     if 0.0 <= t1 < 1.0 and 0.0 <= t2 < 1.0:  # point has to be on line segment
         return (p3[0] + t2 * d2[0], p3[1] + t2 * d2[1])
 ```
