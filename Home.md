@@ -16,6 +16,29 @@ There are 3 opponents:
 
 <img src="/YogaSurfTech/pyqix/blob/master/screenshots/day_10.png?raw=true" width="512"/>
 
+## Choose your own path
+
+Every day ends with a working program. Stop wherever you've learned what you came for.
+
+| Day | What you build | What you can do afterwards | Good stopping point if you want… |
+|---|---|---|---|
+| [1](Day-01:-open-Application-window-with-eventloop-and-display-logo) | Window, event loop, logo, fixed time loop | Open a pygame window, load and scale an image, run a steady game loop | …the bare skeleton every pygame project starts with |
+| [2](Day-02:-Display-playfield,-score-and-lives) | Playfield, fonts, score, lives, claim % | Draw shapes and polygons, load fonts, show text and icons on screen | …a static game screen / HUD for your own game |
+| [3](Day-03:-Styx,-the-player) | Styx: moving on the border, drawing (slow/fast), claiming area | Handle keyboard input, move a sprite along a path, split a polygon | …player control and the core Qix "cut the field" mechanic |
+| [4](Day-04:-first-opponent:-the-fuse) | The fuse, death animation, life counting | Add a first enemy, detect collisions, play an animation, lose a life | …a minimal playable game with risk and failure |
+| [5](Day-05:-The-Sparx) | Sparx, Super Sparx, timed spawning | Animate sprite sheets, move enemies along lines, make enemies chase the player | …enemies that follow paths, and timed events |
+| [6](Day-06:-The-Qix) | The Qix: line-swarm movement, killing the player, death bubble | Write "organic" random movement, test lines against lines | …a free-roaming boss enemy |
+| [7](Day-07:-Highscore-and-game-over-screen) | Game over, restart, credits, highscore table & entry, JSON save | Build game states and screens, save and load data with JSON | …the full game loop: start → play → game over → highscore |
+| [8](Day-08:-complete-gameplay) | Two-player mode, levels, sound, slow poly filler | Handle per-player state, level progression, play sounds and music | …a complete, finished game |
+| [9](Day-09:-Attract-Mode-part-1-of-2) | Attract mode infrastructure, script reader, first commands | Control all game elements from data, parse a simple script language | …data-driven behavior and a tiny scripting engine |
+| [10](Day-10:-Attract-mode-(part-2-of-2)) | Opponents showcase, demo game, screen wipes | Drive the game itself from a script, add transition effects, think in functional style | …the whole thing, arcade-perfect, plus some functional programming |
+
+**Side trips**, read whenever you're curious:
+- [Excerpt 1: `if __name__ == '__main__':`](Excerpt-1:-what-is-the-meaning-of-"if-__name__-==-'__main__':"-?): modules explained
+- [Excerpt 2: Lists in Python](Excerpt-2:-What-are-lists-in-Python?): lists, tuples, slices, comprehensions
+- [Excerpt 3: Mathematics of Qix](Excerpt-3:-Mathematics-of-Qix(and-other-2d-games..)): intersections, point-in-polygon, area, splitting (useful for any 2D game)
+- [Excerpt 4: Stepwise polygon filling](Excerpt-4:-stepwise-Polygon-filling): the classic fill animation
+
 ## Original algorithms used?
 Interestingly we need to fully reinvent the game mechanics as the original approach was bitmap/memory based but a modern approach should be vector based.
 ### bitmap approach:
